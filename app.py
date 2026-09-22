@@ -143,7 +143,30 @@ FORCE_LIGHT_JS = """
   if (url.searchParams.get('__theme') !== 'light') {
     url.searchParams.set('__theme', 'light');
     window.location.replace(url.toString());
+    return;
   }
+  // 히어로 CTA: 해시 앵커는 Gradio SPA 라우팅과 충돌해 스크롤이 튕긴다 —
+  // 주소를 건드리지 않고 JS로 직접 (탭 전환 → 스크롤 → 예시 질문 채움 → 포커스)
+  document.addEventListener('click', (e) => {
+    const cta = e.target.closest('.hero-ask');
+    if (!cta) return;
+    e.preventDefault();
+    const reviewTab = [...document.querySelectorAll('button[role=tab]')]
+      .find(b => b.textContent.includes('오늘의 복습'));
+    if (reviewTab && reviewTab.getAttribute('aria-selected') !== 'true') reviewTab.click();
+    setTimeout(() => {
+      const target = document.getElementById('ask-section');
+      if (target) target.scrollIntoView({behavior: 'smooth', block: 'start'});
+      const box = [...document.querySelectorAll('textarea, input[type=text]')]
+        .find(i => (i.placeholder || '').includes('환각'));
+      if (box) {
+        const proto = box.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+        Object.getOwnPropertyDescriptor(proto, 'value').set.call(box, '환각은 무엇인가요?');
+        box.dispatchEvent(new Event('input', {bubbles: true}));
+        setTimeout(() => box.focus({preventScroll: true}), 500);
+      }
+    }, 180);
+  });
 }
 """
 
@@ -339,7 +362,7 @@ def build_app():
         gr.HTML('<div id="topbar">' + logo_html() + '<span class="wordmark">AX <b>첫걸음</b></span><span class="tag">SKALA 교육생 제작 · 교육용 가상 데모</span></div>'
                 '<header id="hero"><div class="hero-copy"><span class="pill">SK AX 신입사원 온보딩 리허설</span>'
                 '<h1>오늘 배운 게,<br>진짜 내 일이 되도록.<small>소프트랜딩 교육 복습 대시보드</small></h1>'
-                '<p>입문교육에서 받은 자료를 붙여 넣으면 — 쉬운 설명, 직무 연결, 근거 있는 복습 문제까지. 적극적으로 배우고, 질문하고, 확인하세요. 본 화면은 SKALA 교육생이 학습 목적으로 만든 교육용 가상 데모 버전이며, SK AX의 공식 서비스·내부 교육자료가 아닙니다.</p><div class="hero-values"><span><b>패기</b> 자발적·의욕적 도전</span><span><b>SUPEX</b> 최고 수준을 향해</span><span><b>VWBE</b> 스스로 두뇌 풀가동</span></div><a class="hero-ask" href="#ask-section"><span class="ha-icon">🔎</span><span class="ha-text">이 자료에게 ‘환각이 뭐예요?’라고 물어보기</span><span class="ha-key">↵</span></a></div>'
+                '<p>입문교육에서 받은 자료를 붙여 넣으면 — 쉬운 설명, 직무 연결, 근거 있는 복습 문제까지. 적극적으로 배우고, 질문하고, 확인하세요. 본 화면은 SKALA 교육생이 학습 목적으로 만든 교육용 가상 데모 버전이며, SK AX의 공식 서비스·내부 교육자료가 아닙니다.</p><div class="hero-values"><span><b>패기</b> 자발적·의욕적 도전</span><span><b>SUPEX</b> 최고 수준을 향해</span><span><b>VWBE</b> 스스로 두뇌 풀가동</span></div><a class="hero-ask" href="javascript:void(0)" role="button"><span class="ha-icon">🔎</span><span class="ha-text">이 자료에게 ‘환각이 뭐예요?’라고 물어보기</span><span class="ha-key">↵</span></a></div>'
                 '<div class="hero-stats"><div class="stat"><em>4 직군</em><span>개발·클라우드운영·데이터AI·PM컨설팅 학습 관점</span></div>'
                 '<div class="stat"><em>3 단계</em><span>입문 → 기초 → 실무 연결, 내 수준에 맞춰</span></div>'
                 '<div class="stat"><em>근거 ON</em><span>근거 인용 없는 설명·정답은 화면에 오지 못해요</span></div></div>'
