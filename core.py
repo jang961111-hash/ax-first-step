@@ -1,12 +1,14 @@
 """AX 첫걸음: 자료 기반 교육 복습 체인. 실제 SK AX 내부 자료를 사용하지 않습니다."""
 import os
 import random
+from datetime import datetime, timedelta, timezone
 import threading
 import time
 
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda, RunnableParallel
 from pydantic import BaseModel, Field
+from profiles import LEVEL_LABELS
 from langchain_core.callbacks import get_usage_metadata_callback
 
 PROMPT_VERSION = "0.2.1"
@@ -25,11 +27,22 @@ LEVEL_GUIDES = {
 _live_lock = threading.Lock()
 _live_runs = 0
 
+def ensure_live_enabled():
+    """라이브 모드 게이트. 기본값은 꺼짐(fail-safe) — 로컬에서 실제 AI를 쓸 때만 AX_LIVE_ENABLED=1."""
+    if os.getenv("AX_LIVE_ENABLED", "0") != "1":
+        raise ValueError("이 서버는 데모 전용입니다. AI 생성이 꺼져 있어요. 실행 모드를 '샘플 데모'로 바꾸면 무료 예제를 계속 사용할 수 있습니다.")
+
+def release_live_run():
+    """실패한 라이브 호출의 quota 환불 — 사용자는 결과 없이 한도를 잃지 않는다."""
+    global _live_runs
+    with _live_lock:
+        if _live_runs > 0:
+            _live_runs -= 1
+
 def reserve_live_run():
     """한 프로세스의 간단한 비용 제한. 분산 운영용 영구 quota가 아닙니다."""
     global _live_runs
-    if os.getenv("AX_LIVE_ENABLED", "1") != "1":
-        raise ValueError("이 서버는 데모 전용입니다. AI 생성이 꺼져 있어요. 실행 모드를 '샘플 데모'로 바꾸면 무료 예제를 계속 사용할 수 있습니다.")
+    ensure_live_enabled()
     try:
         limit = int(os.getenv("AX_MAX_LIVE_RUNS", "20"))
     except ValueError:
@@ -87,8 +100,11 @@ def prepare(value):
             "role_guide": ROLES[role], "level_guide": LEVEL_GUIDES[level]}
 
 def validate_result(source, result):
-    lesson = Lesson.model_validate(result["lesson"])
-    quiz = Quiz.model_validate(result["quiz"])
+    try:
+        lesson = Lesson.model_validate(result["lesson"])
+        quiz = Quiz.model_validate(result["quiz"])
+    except Exception as error:
+        raise ValueError("생성 결과가 정해진 형식을 벗어났습니다. 다시 생성해 주세요.") from error
     for item in [*lesson.concepts, *quiz.questions]:
         if not item.evidence.strip() or item.evidence not in source:
             raise ValueError("원문과 일치하지 않는 근거가 생성됐습니다. 다시 생성해 주세요.")
@@ -130,7 +146,10 @@ class Answer(BaseModel):
 
 def validate_answer(source, result):
     """유보 강제 게이트: 근거 없는 단정과 근거 붙은 유보를 모두 거부한다. 의미적 정확성은 보장하지 않는다."""
-    answer = Answer.model_validate(result)
+    try:
+        answer = Answer.model_validate(result)
+    except Exception as error:
+        raise ValueError("답변 결과가 정해진 형식을 벗어났습니다. 다시 질문해 주세요.") from error
     if not answer.answer.strip():
         raise ValueError("빈 답변이 생성됐습니다. 다시 질문해 주세요.")
     if answer.answerable:
@@ -158,7 +177,7 @@ def demo_answer(question):
             evidence=""),
     }
     if question not in fixed:
-        raise ValueError("샘플 데모는 준비된 예시 질문 2개만 답합니다. 자유 질문은 AI 생성 모드를 사용해 주세요.")
+        raise ValueError("샘플 데모는 준비된 예시 질문 2개만 답합니다. 질문 칸 아래의 [예시: 답할 수 있는 질문] 버튼을 눌러 보세요. (자유 질문은 로컬 AI 생성 모드에서 가능)")
     return fixed[question].model_dump()
 
 def ask(source, question, level="비전공자", mode="샘플 데모", consent=False, role="공통"):
@@ -174,21 +193,31 @@ def ask(source, question, level="비전공자", mode="샘플 데모", consent=Fa
             raise ValueError("샘플 데모는 제공된 예제 자료 전용입니다. 예제 불러오기를 누르거나 AI 생성 모드를 선택해 주세요.")
         result = demo_answer(question)
     elif mode == "AI 생성":
+        ensure_live_enabled()  # 데모 전용 안내가 항상 최우선
         if not consent:
             raise ValueError("자료의 외부 AI 전송 동의를 확인해 주세요.")
         if not os.getenv("OPENAI_API_KEY"):
             raise ValueError("OPENAI_API_KEY가 없습니다. .env를 설정하거나 샘플 데모를 사용해 주세요.")
         reserve_live_run()
-        from langchain_openai import ChatOpenAI
-        model = ChatOpenAI(model=os.getenv("AX_MODEL", "gpt-4o-mini"), temperature=0.2,
-                           timeout=45, max_retries=0, max_tokens=700)
-        with get_usage_metadata_callback() as callback:
-            result = build_answer_chain(model).invoke(inputs)
-            usage = callback.usage_metadata
-        result = result.model_dump()
+        try:
+            from langchain_openai import ChatOpenAI
+            model = ChatOpenAI(model=os.getenv("AX_MODEL", "gpt-4o-mini"), temperature=0.2,
+                               timeout=45, max_retries=0, max_tokens=700)
+            with get_usage_metadata_callback() as callback:
+                result = build_answer_chain(model).invoke(inputs)
+                usage = callback.usage_metadata
+            result = result.model_dump()
+        except Exception:
+            release_live_run()
+            raise
     else:
         raise ValueError("지원하지 않는 실행 모드입니다.")
-    result = validate_answer(inputs["source"], result)
+    try:
+        result = validate_answer(inputs["source"], result)
+    except ValueError:
+        if mode == "AI 생성":
+            release_live_run()
+        raise
     result["question"] = question
     result["mode"] = mode
     result["level"] = level
@@ -208,6 +237,22 @@ def build_chain(model):
         lesson=branch(Lesson, "핵심 요약, 개념 3~5개, 가상 업무 비유 하나, 자료의 한계를 작성하세요."),
         quiz=branch(Quiz, "자료로 답할 수 있는 객관식 문제 3개를 만드세요. 각 문제는 서로 다른 선택지 4개와 명확한 정답 하나를 가집니다."),
     )
+
+def shuffle_answers(quiz):
+    """정답 위치 재배치. 생성 모델의 위치 편향을 숨기되, 독립 추출로 '전부 다른 위치' 패턴도 남기지 않는다.
+    (전원 동일 위치인 경우만 재추출. 의미적 오답 품질은 이 섞기로 해결되지 않는다.)"""
+    rng = random.SystemRandom()
+    count = len(quiz["questions"])
+    while True:
+        positions = [rng.randrange(4) for _ in range(count)]
+        if count < 2 or len(set(positions)) > 1:
+            break
+    for q, target in zip(quiz["questions"], positions):
+        correct = q["options"].pop(q["answer"])
+        rng.shuffle(q["options"])
+        q["options"].insert(target, correct)
+        q["answer"] = target
+    return quiz
 
 def demo_result(level):
     sentences = SAMPLE.splitlines()
@@ -234,29 +279,32 @@ def generate(source, level="비전공자", mode="샘플 데모", consent=False, 
             raise ValueError("샘플 데모는 제공된 예제 자료 전용입니다. 예제 불러오기를 누르거나 AI 생성 모드를 선택해 주세요.")
         result = demo_result(level)
     elif mode == "AI 생성":
+        ensure_live_enabled()  # 데모 전용 안내가 항상 최우선 — 개발자용 키 메시지보다 먼저
         if not consent:
             raise ValueError("자료의 외부 AI 전송 동의를 확인해 주세요.")
         if not os.getenv("OPENAI_API_KEY"):
             raise ValueError("OPENAI_API_KEY가 없습니다. .env를 설정하거나 샘플 데모를 사용해 주세요.")
         reserve_live_run()
-        from langchain_openai import ChatOpenAI
-        model = ChatOpenAI(model=os.getenv("AX_MODEL", "gpt-4o-mini"), temperature=0.2,
-                           timeout=45, max_retries=0, max_tokens=2500)
-        with get_usage_metadata_callback() as callback:
-            result = build_chain(model).invoke(inputs, config={"max_concurrency": 2})
-            usage = callback.usage_metadata
+        try:
+            from langchain_openai import ChatOpenAI
+            model = ChatOpenAI(model=os.getenv("AX_MODEL", "gpt-4o-mini"), temperature=0.2,
+                               timeout=45, max_retries=0, max_tokens=2500)
+            with get_usage_metadata_callback() as callback:
+                result = build_chain(model).invoke(inputs, config={"max_concurrency": 2})
+                usage = callback.usage_metadata
+        except Exception:
+            release_live_run()  # 실패한 호출은 한도를 소진하지 않는다
+            raise
     else:
         raise ValueError("지원하지 않는 실행 모드입니다.")
-    result = validate_result(inputs["source"], result)
-    # 생성 모델이 정답을 한 위치에만 두는 패턴을 사용자에게 그대로 노출하지 않습니다.
-    # 의미적 오답 품질은 이 섞기로 해결되지 않으며 별도 검토해야 합니다.
+    try:
+        result = validate_result(inputs["source"], result)
+    except ValueError:
+        if mode == "AI 생성":
+            release_live_run()  # 검증 실패('다시 생성해 주세요')도 결과가 없으므로 환불
+        raise
     if mode == "AI 생성":
-        positions = random.SystemRandom().sample(range(4), 3)
-        for q, target in zip(result["quiz"]["questions"], positions):
-            correct = q["options"].pop(q["answer"])
-            random.SystemRandom().shuffle(q["options"])
-            q["options"].insert(target, correct)
-            q["answer"] = target
+        result["quiz"] = shuffle_answers(result["quiz"])
     result["mode"] = mode
     result["level"] = level
     result["role"] = role
@@ -283,16 +331,16 @@ def build_report(result, summary, answers):
     return "\n".join([
         "[AX 첫걸음] 복습 확인 리포트 — 교육용 가상 데모",
         f"- 자료: {result['lesson']['title']}",
-        f"- 학습 관점: {result.get('role', '공통')} · {result.get('level', '')}",
+        f"- 학습 관점: {result.get('role', '공통')} · {LEVEL_LABELS.get(result.get('level', ''), result.get('level', ''))}",
         f"- 복습 점수: {score['correct']}/{score['total']} ({marks})",
         f"- 내 말로 한 줄 요약: {summary}",
-        f"- 완료 시각: {time.strftime('%Y-%m-%d %H:%M')}",
+        f"- 완료 시각: {datetime.now(timezone(timedelta(hours=9))).strftime('%Y-%m-%d %H:%M')} KST",
         f"- 실행 모드: {mode_line}",
         "",
         "검수 요청 (선택): 이상하거나 애매했던 문항이 있으면 번호와 이유를 아래에 적어 함께 보내 주세요.",
         "- ",
         "",
-        "* SKALA 교육생 제작 가상 데모의 자가 확인용이며 공식 평가 기록이 아닙니다.",
+        "* SKALA 교육생 제작 교육용 가상 데모의 자가 확인용 — SK AX 공식 서비스가 아니며 공식 평가 기록이 아닙니다.",
     ])
 
 def grade(result, answers):

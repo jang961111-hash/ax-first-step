@@ -28,8 +28,11 @@ class CoreTests(unittest.TestCase):
                 generate(source)
 
     def test_consent_required(self):
-        with self.assertRaisesRegex(ValueError, "동의"):
-            generate(SAMPLE, mode="AI 생성")
+        import os
+        from unittest.mock import patch
+        with patch.dict(os.environ, {"AX_LIVE_ENABLED": "1"}):
+            with self.assertRaisesRegex(ValueError, "동의"):
+                generate(SAMPLE, mode="AI 생성")
 
     def test_evidence_rejection(self):
         result = demo_result("비전공자")
