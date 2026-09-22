@@ -10,7 +10,7 @@
   "usage": "reference_only",
   "summary": "공개 채용 페이지의 직무와 업무 소개입니다.",
   "claims": [
-   "Tech, Biz, Biz. Supporting 분야를 구분한다.",
+   "Tech · Biz. · Biz. Supporting 3개 분야를 구분한다.",
    "SW, Cloud/Infra, AI/Data, 영업, 프로젝트 관리, 컨설팅, HR 등 직무를 소개한다."
   ],
   "limitations": [
@@ -257,6 +257,25 @@
   "limitations": [
    "그룹 공통 인재상이며 SK AX의 개별 평가 기준이 아니다.",
    "화면에서는 학습 동기부여 표현으로만 차용하고 공식 평가·인사 기준처럼 표현하지 않는다."
+  ],
+  "redistribution_license": "unverified"
+ },
+ {
+  "id": "skax_logo_asset",
+  "owner": "SK㈜ AX",
+  "title": "SK AX 공식 로고 SVG (사이트 표시용 자산)",
+  "url": "https://www.skax.co.kr/wp-content/uploads/logo-1.svg",
+  "accessed_at": "2026-09-22",
+  "publication_date": null,
+  "evidence_type": "official_public",
+  "usage": "embedded_in_deploy",
+  "summary": "공식 사이트의 로고 SVG. 화면 상단 표시에 사용하며, 저장소 main에는 커밋하지 않고(assets/ gitignore) deploy 브랜치에만 포함해 배포 화면에 임베드합니다. 파일이 없으면 텍스트 워드마크로 폴백합니다.",
+  "claims": [
+   "화면 상단 브랜드 표시에 사용"
+  ],
+  "limitations": [
+   "상표 사용권을 부여받은 것이 아니며, 사용자(SKALA 교육생) 결정으로 '교육용 가상 데모' 명시 조건 하에 표시 중",
+   "공개 배포에서의 로고 포함은 2026-09-22 사용자 결정 — 이의 제기 시 파일 삭제만으로 워드마크 전환 가능"
   ],
   "redistribution_license": "unverified"
  }

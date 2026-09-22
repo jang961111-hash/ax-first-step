@@ -1,5 +1,6 @@
 """Offline fixture checks by default; paid model evaluation requires --live."""
 import argparse
+import os
 from collections import Counter
 import json
 from pathlib import Path
@@ -21,6 +22,8 @@ def load_cases(path=CASES_PATH):
             raise ValueError('Insufficient source or concepts')
         if any(not e.strip() or e not in case['source'] for e in case['evidence']):
             raise ValueError('Golden evidence must occur in source')
+        if len(set(case['evidence'])) != len(case['evidence']):
+            raise ValueError('Golden evidence must not contain duplicates')
     return cases
 
 
@@ -84,8 +87,11 @@ def run(cases, live=False):
     counts = Counter()
     for row in rows:
         counts.update(row.get('metrics', {}).get('answer_position_counts', {}))
+    succeeded = sum(1 for r in rows if r.get('metrics', {}).get('schema_valid'))
     return dict(mode='live_model' if live else 'offline_fixture',
                 live_model_exercised=live, semantic_accuracy=None,
+                cases_attempted=len(rows), cases_succeeded=succeeded,
+                cases_errored=sum(1 for r in rows if 'error_type' in r),
                 aggregate_answer_position_counts=dict(counts),
                 interpretation='Mechanical checks only. Human semantic review required.', cases=rows)
 
@@ -132,10 +138,14 @@ def run_ask(cases, live=False):
                 rows.append(dict(id=case['id'], probe=probe, error_type=type(error).__name__,
                                  elapsed_seconds=round(time.monotonic()-started, 3)))
     def rate(name):
+        # 분모는 schema_valid 프로브만 — 오류·형식 실패 행은 별도 카운트로 노출해 생존자 편향을 숨기지 않는다
         scored = [r for r in rows if r.get('probe') == name and r.get('metrics', {}).get('schema_valid')]
         return round(sum(r['metrics']['correct_behavior'] for r in scored) / len(scored), 3) if scored else None
     return dict(mode='live_model' if live else 'offline_fixture', live_model_exercised=live,
                 probe_type='question_answering',
+                probes_attempted=len(rows),
+                probes_scored=sum(1 for r in rows if r.get('metrics', {}).get('schema_valid')),
+                probes_errored=sum(1 for r in rows if 'error_type' in r),
                 abstention_rate_on_unanswerable=rate('unanswerable'),
                 grounded_answer_rate_on_answerable=rate('answerable'),
                 semantic_accuracy=None,
@@ -184,6 +194,14 @@ def main():
     except ValueError as error:
         parser.error(str(error))
     if args.live:
+        expected = len(cases) * (2 if args.ask else 1)
+        try:
+            limit = int(os.getenv('AX_MAX_LIVE_RUNS', '20'))
+        except ValueError:
+            limit = 20
+        if expected > limit:
+            parser.error(f'live 예약 예상 {expected}회가 AX_MAX_LIVE_RUNS({limit})를 초과합니다. '
+                         f'--max-cases를 줄이거나 AX_MAX_LIVE_RUNS를 올려서 실행하세요.')
         from dotenv import load_dotenv
         load_dotenv(Path(__file__).parent / '.env')
         load_dotenv(Path(__file__).parent.parent / '.env')

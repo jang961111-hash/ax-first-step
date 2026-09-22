@@ -24,13 +24,16 @@ class ReportTests(unittest.TestCase):
             build_report(self.result, "요약은 충분히 길게 썼습니다.", [0])
 
     def test_check_reveals_wrapup_flow_only_on_success(self):
-        html, summary_upd, button_upd, report_upd = check(self.result, 0, 2, 1)
+        html, summary_upd, button_upd, report_upd, *radio_upds = check(self.result, 0, 2, 1)
         self.assertIn("3 / 3", html)
         self.assertTrue(summary_upd["visible"] and button_upd["visible"])
         self.assertFalse(report_upd["visible"])
-        html, summary_upd, button_upd, report_upd = check(self.result, 0)
+        # 채점 성공 시 라디오 잠금 — 해설 열람 후 답 변경으로 만점 리포트를 만드는 조작 차단
+        self.assertTrue(all(u.get("interactive") is False for u in radio_upds))
+        html, summary_upd, button_upd, report_upd, *radio_upds = check(self.result, 0)
         self.assertIn("모두 선택", html)
         self.assertFalse(summary_upd["visible"])
+        self.assertTrue(all("interactive" not in u for u in radio_upds))
 
     def test_make_report_guides_when_summary_missing(self):
         update = make_report(self.result, "", 0, 2, 1)

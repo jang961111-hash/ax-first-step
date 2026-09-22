@@ -50,8 +50,10 @@ class AskTests(unittest.TestCase):
                 ask(SAMPLE, question)
 
     def test_live_requires_consent(self):
-        with self.assertRaisesRegex(ValueError, "동의"):
-            ask(SAMPLE, DEMO_ANSWERABLE_QUESTION, mode="AI 생성")
+        import os
+        with patch.dict(os.environ, {"AX_LIVE_ENABLED": "1"}):
+            with self.assertRaisesRegex(ValueError, "동의"):
+                ask(SAMPLE, DEMO_ANSWERABLE_QUESTION, mode="AI 생성")
 
     def test_gate_rejects_fabricated_evidence(self):
         with self.assertRaisesRegex(ValueError, "원문에 없습니다"):

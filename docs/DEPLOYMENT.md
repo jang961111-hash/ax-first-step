@@ -1,5 +1,13 @@
 # 저장소와 배포
 
+## 현재 배포 (2026-09-22)
+
+- **라이브**: https://ax-first-step.onrender.com — Render 무료 티어(Blueprint: render.yaml), 데모 전용(AX_LIVE_ENABLED=0, API 키 미탑재, 비용 0원)
+- **저장소**: GitHub private `jang961111-hash/ax-first-step`. `main`은 로고 제외(클린), `deploy`는 로고 포함 — **Render는 deploy 브랜치만 감시**
+- **재배포**: main에서 작업·커밋 후 `git checkout deploy && git merge main && git push` (브랜치 전환 후 로컬 로고는 `git restore --source=deploy --worktree -- assets/skax-logo.svg`로 복원)
+- **무료 티어 특성**: 15분 미접속 시 슬립, 첫 접속 ~30초. 시연 전 미리 한 번 열어둘 것
+- HF Spaces는 2026년 기준 Gradio 호스팅이 PRO 유료화되어 미채택(번들 생성기 scripts/build_space.sh는 유지)
+
 ## 추천 경로
 
 개인 GitHub 저장소에서 이력·검증을 관리하고, 처음에는 Gradio를 실행할 수 있는 Python/컨테이너 호스팅에 인증된 파일럿을 올립니다. 정적 소개 페이지가 필요하면 GitHub Pages, React 중심 UI로 확장할 때 Vercel 프런트엔드+Python API를 검토합니다.

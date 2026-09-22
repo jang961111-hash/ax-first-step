@@ -6,7 +6,7 @@ import gradio as gr
 from dotenv import load_dotenv
 
 from core import DEMO_ANSWERABLE_QUESTION, DEMO_UNANSWERABLE_QUESTION, SAMPLE, ask, build_report, generate, grade
-from profiles import LEVEL_CHOICES, ROLE_GUIDES, load_examples
+from profiles import LEVEL_CHOICES, LEVEL_LABELS, ROLE_GUIDES, load_examples
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
@@ -16,16 +16,16 @@ CSS = """
 /* 디자인 토큰 — SK커리어스저널 문법 차용: 밝은 피치 바탕, 레드는 타이포·액션에만.
    색상은 공개 CI 참고값(자체 표기): sk-red #EA002C, sk-orange #F47725.
    peach-mist #FFF1EC / peach-deep #FFE3D8 / ink #2B2320 / cloud #FFFFFF.
-   공식 로고·전용 서체는 사용권 미확인으로 미사용. */
+   공식 로고는 사용자 결정으로 화면에만 임베드(assets/는 gitignore — 저장소 미포함, 폴백은 워드마크). 전용 서체 미사용. */
 .gradio-container {max-width:1280px!important;background:linear-gradient(175deg,#fff1ec 0%,#ffe9e0 40%,#fdf6f2 100%);color:#2b2320;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;}
 #topbar {position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:12px;padding:10px 18px;margin:-8px -8px 6px;background:rgba(255,244,238,.85);backdrop-filter:blur(10px);border-bottom:1px solid #ffd9c9;border-radius:0 0 14px 14px;}
 #topbar {flex-wrap:nowrap;min-width:0;}
 #topbar .logo {height:30px;vertical-align:middle;flex:none;}
 #topbar .wordmark {font-weight:800;font-size:17px;letter-spacing:-.5px;color:#2b2320;white-space:nowrap;flex:none;}
 /* 라이트 강제 리다이렉트 전 찰나의 다크 렌더 안전망 */
-.dark .gradio-container {background:linear-gradient(175deg,#fff1ec 0%,#ffe9e0 40%,#fdf6f2 100%)!important;color:#2b2320!important;}
+.dark .gradio-container {background:linear-gradient(175deg,#fff1ec 0%,#ffe9e0 40%,#fdf6f2 100%)!important;color:#2b2320!important;--body-text-color:#2b2320;--background-fill-primary:#ffffff;--background-fill-secondary:#fff1ec;--block-background-fill:#ffffff;--input-background-fill:#ffffff;--border-color-primary:#ffd9c9;}
 #topbar .wordmark b {color:#ea002c;}
-#topbar .tag {margin-left:auto;font-size:11.5px;font-weight:700;color:#a3542f;background:#ffe3d8;padding:4px 10px;border-radius:999px;white-space:nowrap;}
+#topbar .tag {margin-left:auto;font-size:11.5px;font-weight:700;color:#8f2f12;background:#ffe3d8;padding:4px 10px;border-radius:999px;white-space:nowrap;}
 #hero {position:relative;overflow:hidden;display:flex;flex-wrap:wrap;gap:28px;align-items:center;padding:44px 44px 58px;border-radius:24px;background:radial-gradient(120% 160% at 15% 0%,#fff 0%,#fff1ec 45%,#ffe3d8 100%);box-shadow:0 14px 40px rgba(234,0,44,.07);}
 #hero::before {content:"";position:absolute;right:-50px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffd2c2,#f4772522 70%);filter:blur(2px);}
 #hero::after {content:"";position:absolute;left:34%;bottom:-90px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffc9d4,#ea002c14 72%);}
@@ -44,49 +44,44 @@ CSS = """
 .hero-values span {font-size:11.5px;color:#8f2f12;background:rgba(255,255,255,.8);border:1px solid #ffd9c9;border-radius:999px;padding:4px 11px;}
 .hero-values b {color:#ea002c;margin-right:4px;}
 #scenarios {margin:18px 4px 0;}
-#scenarios .sc-head small {font-weight:800;font-size:11.5px;letter-spacing:2px;color:#c05f13;text-transform:uppercase;}
+#scenarios .sc-head small {font-weight:800;font-size:11.5px;letter-spacing:2px;color:#b34700;text-transform:uppercase;}
 #scenarios .sc-head h3 {margin:4px 0 0;font-size:19px;font-weight:800;letter-spacing:-.5px;color:#2b2320;}
-.sc-stage {position:relative;min-height:160px;margin-top:10px;}
-.sc-slide {position:absolute;inset:0;opacity:0;background:#fff;border:1px solid #ffe0d2;border-radius:16px;padding:16px 20px;box-shadow:0 6px 18px rgba(43,35,32,.05);animation:scSlide 32s infinite;}
+.sc-stage {display:grid;margin-top:10px;}
+.sc-slide {grid-area:1/1;opacity:0;background:#fff;border:1px solid #ffe0d2;border-radius:16px;padding:16px 20px;box-shadow:0 6px 18px rgba(43,35,32,.05);animation:scSlide 32s infinite;}
 .sc-slide:nth-child(1){animation-delay:0s} .sc-slide:nth-child(2){animation-delay:8s}
 .sc-slide:nth-child(3){animation-delay:16s} .sc-slide:nth-child(4){animation-delay:24s}
 .sc-persona {display:flex;gap:12px;align-items:flex-start;}
 .sc-avatar {font-size:26px;flex:none;}
 .sc-persona strong {font-size:14.5px;color:#2b2320;}
-.sc-persona strong em {font-style:normal;font-size:11px;font-weight:800;color:#ea002c;background:#ffe3e8;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:1px;}
+.sc-persona strong em {font-style:normal;font-size:11px;font-weight:800;color:#a3001f;background:#ffe3e8;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:1px;}
 .sc-persona p {margin:3px 0 0;font-size:13px;color:#6b5a52;}
 .sc-flow {display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;}
-.sc-flow i {font-style:normal;color:#f47725;font-weight:800;}
+.sc-flow i {font-style:normal;color:#b34700;font-weight:800;}
 .sc-step {opacity:0;background:#fff1ec;border:1px solid #ffd9c9;color:#8f2f12;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:999px;animation:scChip 32s infinite;}
 .sc-step.sc-value {background:#ea002c;border-color:#ea002c;color:#fff;}
 .sc-slide:nth-child(1) .sc-step:nth-of-type(1){animation-delay:.5s} .sc-slide:nth-child(1) .sc-step:nth-of-type(2){animation-delay:1.1s} .sc-slide:nth-child(1) .sc-step:nth-of-type(3){animation-delay:1.7s} .sc-slide:nth-child(1) .sc-step:nth-of-type(4){animation-delay:2.3s} .sc-slide:nth-child(1) .sc-step:nth-of-type(5){animation-delay:3.1s}
 .sc-slide:nth-child(2) .sc-step:nth-of-type(1){animation-delay:8.5s} .sc-slide:nth-child(2) .sc-step:nth-of-type(2){animation-delay:9.1s} .sc-slide:nth-child(2) .sc-step:nth-of-type(3){animation-delay:9.7s} .sc-slide:nth-child(2) .sc-step:nth-of-type(4){animation-delay:10.3s} .sc-slide:nth-child(2) .sc-step:nth-of-type(5){animation-delay:11.1s}
 .sc-slide:nth-child(3) .sc-step:nth-of-type(1){animation-delay:16.5s} .sc-slide:nth-child(3) .sc-step:nth-of-type(2){animation-delay:17.1s} .sc-slide:nth-child(3) .sc-step:nth-of-type(3){animation-delay:17.7s} .sc-slide:nth-child(3) .sc-step:nth-of-type(4){animation-delay:18.3s} .sc-slide:nth-child(3) .sc-step:nth-of-type(5){animation-delay:19.1s}
 .sc-slide:nth-child(4) .sc-step:nth-of-type(1){animation-delay:24.5s} .sc-slide:nth-child(4) .sc-step:nth-of-type(2){animation-delay:25.1s} .sc-slide:nth-child(4) .sc-step:nth-of-type(3){animation-delay:25.7s} .sc-slide:nth-child(4) .sc-step:nth-of-type(4){animation-delay:26.3s} .sc-slide:nth-child(4) .sc-step:nth-of-type(5){animation-delay:27.1s}
-@keyframes scSlide {0%{opacity:0;transform:translateY(8px);} 1.5%,22%{opacity:1;transform:none;} 25%,100%{opacity:0;transform:translateY(-6px);}}
-@keyframes scChip {0%{opacity:0;transform:translateY(6px);} 2%,21.5%{opacity:1;transform:none;} 24%,100%{opacity:0;}}
-@media(prefers-reduced-motion:reduce){
-  .sc-stage{min-height:0;}
-  .sc-slide{position:static;opacity:1!important;margin-bottom:10px;}
-  .sc-step{opacity:1!important;}
-}
+@keyframes scSlide {0%{opacity:0;transform:translateY(8px);} 2%,25%{opacity:1;transform:none;} 28%,100%{opacity:0;}}
+@keyframes scChip {0%{opacity:0;transform:translateY(6px);} 2.5%,24%{opacity:1;transform:none;} 27%,100%{opacity:0;}}
 .journey {display:flex;align-items:stretch;gap:0;padding:20px 4px 8px;overflow-x:auto;}
 .journey .j-step {flex:1;display:flex;flex-direction:column;gap:5px;padding:12px 16px;background:#fff;border-radius:14px;box-shadow:0 3px 12px rgba(43,35,32,.06);min-width:150px;}
-.journey .j-step em {font-style:normal;font-weight:800;color:#f47725;font-size:12px;letter-spacing:2px;}
+.journey .j-step em {font-style:normal;font-weight:800;color:#b34700;font-size:12px;letter-spacing:2px;}
 .journey .j-step.active em {color:#ea002c;}
 .journey .j-step span {font-weight:700;font-size:14px;color:#2b2320;}
 .journey .j-link {align-self:center;flex:0 0 26px;height:3px;margin:0 2px;border-radius:9px;background:linear-gradient(90deg,#ea002c55,#f4772555);}
 .concept {padding:16px 20px;margin:14px 0;background:#fff;border-left:4px solid #ea002c;border-radius:0 14px 14px 0;box-shadow:0 3px 14px rgba(43,35,32,.05);}
 .work-example {padding:16px 20px;background:#fff;border-left:4px solid #f47725;border-radius:0 14px 14px 0;box-shadow:0 3px 14px rgba(43,35,32,.05);}
-.work-example small {color:#c05f13;font-weight:700;letter-spacing:1px;}
-.source-note {color:#8a766c;font-size:13px;}
+.work-example small {color:#b34700;font-weight:700;letter-spacing:1px;}
+.source-note {color:#6b5a52;font-size:13px;}
 .concept blockquote {border-left:2px solid #f47725;padding-left:14px;color:#5c4c44;}
 .score-track {height:12px;border-radius:8px;background:#ffe3d8;overflow:hidden;margin:12px 0 20px;}
 .score-fill {height:100%;background:linear-gradient(90deg,#ea002c,#f47725);}
 .answer-badge {display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:#e6f2ec;color:#185641;}
 .answer-badge.review {background:#ffe3e8;color:#a3001f;}
 .prose {line-height:1.8;}
-ul.options, .options, [role="listbox"] {background:#ffffff!important;border:1px solid #ffd9c9!important;box-shadow:0 12px 30px rgba(43,35,32,.16)!important;}
+ul.options, .options, [role="listbox"] {background:#ffffff!important;color:#2b2320!important;border:1px solid #ffd9c9!important;box-shadow:0 12px 30px rgba(43,35,32,.16)!important;z-index:9999!important;}
 ul.options li, [role="option"] {background:#ffffff;}
 ul.options li:hover, [role="option"]:hover {background:#fff1ec;}
 button:focus-visible {outline:3px solid #ea002c!important;outline-offset:3px;}
@@ -109,13 +104,17 @@ button:focus-visible {outline:3px solid #ea002c!important;outline-offset:3px;}
   #hero {padding:22px 16px 40px;}
   .hero-copy .pill {font-size:11px;padding:6px 12px;}
   .runway {left:16px;right:16px;}
-  .sc-stage {min-height:250px;}
   .journey {flex-direction:column;gap:8px;overflow:visible;padding:16px 2px 6px;}
   .journey .j-step {min-width:0;}
   .journey .j-link {width:3px;height:16px;flex:none;margin:0 0 0 24px;align-self:flex-start;}
 }
 @media(min-width:901px){
   .hero-stats {grid-template-columns:1fr;}
+}
+@media(prefers-reduced-motion:reduce){
+  .sc-stage{display:block;}
+  .sc-slide{opacity:1!important;margin-bottom:10px;}
+  .sc-step{opacity:1!important;}
 }
 """
 
@@ -139,7 +138,7 @@ def server_settings():
     username, password = os.getenv("AX_APP_USER"), os.getenv("AX_APP_PASSWORD")
     if bool(username) != bool(password):
         raise ValueError("AX_APP_USER와 AX_APP_PASSWORD를 함께 설정해 주세요.")
-    if host not in ("127.0.0.1", "localhost", "::1") and os.getenv("OPENAI_API_KEY") and os.getenv("AX_LIVE_ENABLED", "1") != "0" and not username:
+    if host not in ("127.0.0.1", "localhost", "::1") and os.getenv("OPENAI_API_KEY") and os.getenv("AX_LIVE_ENABLED", "0") == "1" and not username:
         raise ValueError("외부 접속에서 AI 생성을 사용하려면 AX_APP_USER와 AX_APP_PASSWORD를 설정해 주세요.")
     return {"server_name": host, "server_port": int(os.getenv("PORT", "7860")), "auth": (username, password) if username else None}
 
@@ -159,7 +158,7 @@ REVIEW_GUIDE = ("<details class='source-note'><summary>🔍 교육 담당자 검
 
 def render_lesson(result):
     lesson = result["lesson"]
-    blocks = [f"<small>{safe(result['mode'])} · {safe(result['level'])} · {safe(result.get('role', '공통'))} · {safe(cost_badge(result))}</small>", f"<h2>{safe(lesson['title'])}</h2>", f"<p>{safe(lesson['summary'])}</p>"]
+    blocks = [f"<small>{safe(result['mode'])} · {safe(LEVEL_LABELS.get(result['level'], result['level']))} · {safe(result.get('role', '공통'))} · {safe(cost_badge(result))}</small>", f"<h2>{safe(lesson['title'])}</h2>", f"<p>{safe(lesson['summary'])}</p>"]
     for c in lesson["concepts"]:
         blocks.append(f"<section class='concept'><h3>{safe(c['term'])}</h3><p>{safe(c['explanation'])}</p><details><summary>교육자료에서 근거 확인</summary><blockquote>{safe(c['evidence'])}</blockquote></details></section>")
     blocks.append(f"<section class='work-example'><small>직무에 연결하기 · 가상 사례</small><h3>업무에서는 어떻게 쓰일까요?</h3><p>{safe(lesson['analogy'])}</p></section><h3>이 자료로 알 수 없는 것</h3><p>{safe(lesson['limitation'])}</p>")
@@ -169,7 +168,7 @@ def render_lesson(result):
 def run(source, level, mode, consent, role="공통"):
     try:
         result = generate(source, level, mode, consent, role=role)
-        updates = [gr.update(label=q["question"], choices=[(o, i) for i, o in enumerate(q["options"])], value=None, visible=True) for q in result["quiz"]["questions"]]
+        updates = [gr.update(label=q["question"], choices=[(o, i) for i, o in enumerate(q["options"])], value=None, visible=True, interactive=True) for q in result["quiz"]["questions"]]
         return result, render_lesson(result), "복습 자료를 준비했습니다. 문제를 풀고 이해도를 확인해 보세요.", *updates, "", gr.update(visible=True)
     except Exception as exc:
         message = str(exc) if isinstance(exc, ValueError) else "AI 요청에 실패했습니다. 키·네트워크·모델 접근 권한을 확인한 뒤 다시 시도해 주세요."
@@ -177,24 +176,28 @@ def run(source, level, mode, consent, role="공통"):
 
 def check(result, *answers):
     hidden = gr.update(visible=False)
+    keep = [gr.update() for _ in range(3)]
     try:
         score = grade(result, answers)
     except ValueError as exc:
-        return f"<p>{safe(exc)}</p>", hidden, hidden, hidden
+        return (f"<p>{safe(exc)}</p>", hidden, hidden, hidden, *keep)
     percentage = round(100 * score['correct'] / score['total']) if score['total'] else 0
     blocks = [f"<h2>{score['correct']} / {score['total']} 정답</h2><div class='score-track' role='progressbar' aria-label='복습 정답률' aria-valuemin='0' aria-valuemax='100' aria-valuenow='{percentage}'><div class='score-fill' style='width:{percentage}%'></div></div>"]
     for i, (q, correct) in enumerate(zip(result["quiz"]["questions"], score["checks"]), 1):
         badge = "정답" if correct else "복습 필요"
         badge_class = "answer-badge" if correct else "answer-badge review"
         blocks.append(f"<section class='concept'><span class='{badge_class}'>{badge}</span><h3>{i}. {safe(q['question'])}</h3><p>정답: {safe(q['options'][q['answer']])}</p><p>{safe(q['explanation'])}</p><details><summary>정답의 원문 근거</summary><blockquote>{safe(q['evidence'])}</blockquote></details></section>")
-    return "".join(blocks), gr.update(visible=True), gr.update(visible=True), gr.update(value="", visible=False)
+    # 채점 후 라디오 잠금 — 해설을 본 뒤 답을 바꿔 만점 리포트를 만드는 조작을 차단 (재채점은 자료 재생성으로)
+    lock = [gr.update(interactive=False) for _ in range(3)]
+    return ("".join(blocks), gr.update(visible=True), gr.update(visible=True), gr.update(value="", visible=False), *lock)
 
 def make_report(result, summary, *answers):
     """A2+A3+B1: 자기설명 한 줄 → 멘토·담당자 공유용 확인 리포트."""
     try:
-        return gr.update(value=build_report(result, summary, answers), visible=True)
+        return gr.update(value=build_report(result, summary, answers), visible=True,
+                         label="복사해서 멘토·교육 담당자에게 공유하세요")
     except ValueError as exc:
-        return gr.update(value=str(exc), visible=True)
+        return gr.update(value=str(exc), visible=True, label="안내")
 
 def render_answer(result):
     if result["answerable"]:
@@ -242,7 +245,7 @@ SCENARIOS_HTML = """
 </article>
 <article class="sc-slide">
 <div class="sc-persona"><span class="sc-avatar">🧑‍🏫</span><div><strong>교육 담당 박대리님 <em>운영 관점</em></strong><p>"신입 30명이 오늘 복습을 했는지, 문제 품질은 괜찮은지 함께 챙깁니다."</p></div></div>
-<div class="sc-flow"><span class="sc-step">신입이 리포트 공유</span><i>→</i><span class="sc-step">점수·한 줄 요약 확인</span><i>→</i><span class="sc-step">검수 포인트로 점검</span><i>→</i><span class="sc-step">피드백 회신</span><i>=</i><span class="sc-step sc-value">팀웍 · 함께 성장</span></div>
+<div class="sc-flow"><span class="sc-step">신입이 리포트 공유</span><i>→</i><span class="sc-step">점수·한 줄 요약 확인</span><i>→</i><span class="sc-step">검수 포인트로 점검</span><i>→</i><span class="sc-step">피드백 회신</span><i>=</i><span class="sc-step sc-value">팀워크 · 함께 성장</span></div>
 </article>
 </div>
 </section>
@@ -253,7 +256,7 @@ TUTORIAL_HTML = """
 <h2>🧭 처음 오셨나요? 3분 사용법</h2>
 <p>이 도구는 <strong>오늘 교육에서 받은 자료를 내 것으로 만드는 복습 도우미</strong>입니다.
 자료를 붙여 넣으면 쉬운 설명·직무 연결·복습 문제 3개를 만들어 주고, 마지막에 멘토에게 공유할 확인 리포트까지 뽑아 줍니다.
-핵심 원칙은 하나 — <strong>자료 원문에 없는 설명과 정답은 화면에 오지 못합니다.</strong></p>
+핵심 원칙은 하나 — <strong>모든 설명·정답에는 원문에서 그대로 복사한 근거 인용이 붙습니다. 인용이 없으면 화면에 오지 못해요.</strong> (내용이 맞는지는 근거를 열어 직접 확인하세요.)</p>
 
 <section class='concept'><h3>STEP 1 · 자료 고르기</h3>
 <p>'오늘의 복습' 탭에서 <strong>연습할 교육 주제</strong>를 고르고 <strong>선택한 예제 불러오기</strong>를 누르세요.
@@ -296,8 +299,11 @@ TUTORIAL_HTML = """
 </div>
 """
 
+INITIAL_LESSON_HTML = "<p>아직 만든 복습 자료가 없어요. 왼쪽 아래의 <strong>복습 자료 만들기</strong> 버튼을 누르면 개념 설명과 문제가 여기에 채워집니다.</p>"
+
 def build_app():
     examples = {case["id"]: case for case in load_examples()}
+    live_enabled = os.getenv("AX_LIVE_ENABLED", "0") == "1"
     with gr.Blocks(title="AX 첫걸음 | 신입사원 교육 복습") as demo:
         gr.HTML('<div id="topbar">' + logo_html() + '<span class="wordmark">AX <b>첫걸음</b></span><span class="tag">SKALA 교육생 제작 · 교육용 가상 데모</span></div>'
                 '<header id="hero"><div class="hero-copy"><span class="pill">SK AX 신입사원 온보딩 리허설</span>'
@@ -305,7 +311,7 @@ def build_app():
                 '<p>입문교육에서 받은 자료를 붙여 넣으면 — 쉬운 설명, 직무 연결, 근거 있는 복습 문제까지. 적극적으로 배우고, 질문하고, 확인하세요. 본 화면은 SKALA 교육생이 학습 목적으로 만든 교육용 가상 데모 버전이며, SK AX의 공식 서비스·내부 교육자료가 아닙니다.</p><div class="hero-values"><span><b>패기</b> 자발적·의욕적 도전</span><span><b>SUPEX</b> 최고 수준을 향해</span><span><b>VWBE</b> 스스로 두뇌 풀가동</span></div></div>'
                 '<div class="hero-stats"><div class="stat"><em>4 직군</em><span>개발·클라우드운영·데이터AI·PM컨설팅 학습 관점</span></div>'
                 '<div class="stat"><em>3 단계</em><span>입문 → 기초 → 실무 연결, 내 수준에 맞춰</span></div>'
-                '<div class="stat"><em>근거 ON</em><span>원문에 없는 설명·정답은 화면에 오지 못해요</span></div></div>'
+                '<div class="stat"><em>근거 ON</em><span>근거 인용 없는 설명·정답은 화면에 오지 못해요</span></div></div>'
                 '<div class="runway"><i></i></div></header>')
         gr.HTML(SCENARIOS_HTML)
         gr.HTML('<nav class="journey" aria-label="학습 순서">'
@@ -325,14 +331,15 @@ def build_app():
                         role = gr.Dropdown(choices=list(ROLE_GUIDES), value="공통", label="학습용 가상 직군")
                         role_note = gr.Markdown(ROLE_GUIDES["공통"])
                         level = gr.Radio(LEVEL_CHOICES, value="비전공자", label="나의 학습 단계")
-                        mode = gr.Radio(["샘플 데모", "AI 생성"], value="샘플 데모", label="실행 모드")
+                        ai_label = "AI 생성" if live_enabled else "AI 생성 · 이 서버에선 잠김"
+                        mode = gr.Radio([("샘플 데모", "샘플 데모"), (ai_label, "AI 생성")], value="샘플 데모", label="실행 모드")
                         gr.Markdown("샘플 데모는 기본 자료의 고정 결과이며 직군 맞춤을 제공하지 않습니다. 다른 주제·직군은 AI 생성으로 확인하세요. AI 생성은 자료당 모델을 2회 호출하며 비용이 발생할 수 있습니다.")
                         consent = gr.Checkbox(label="외부 전송이 가능한 자료이며 AI API 전송에 동의합니다.", value=False)
                         submit = gr.Button("복습 자료 만들기", variant="primary")
                         status = gr.Textbox(label="진행 안내", interactive=False)
                     with gr.Column(scale=6):
                         gr.Markdown("## STEP 02·03 · 이해하고, 확인하기")
-                        lesson = gr.HTML("<p>아직 만든 복습 자료가 없어요. 왼쪽 아래의 <strong>복습 자료 만들기</strong> 버튼을 누르면 개념 설명과 문제가 여기에 채워집니다.</p>")
+                        lesson = gr.HTML(INITIAL_LESSON_HTML)
                         gr.Markdown("### 복습 문제\n세 문제를 모두 선택하면 정답과 근거를 확인할 수 있습니다.")
                         radios = [gr.Radio(choices=[], label=f"문제 {i+1}", visible=False) for i in range(3)]
                         grade_button = gr.Button("정답과 해설 확인", visible=False)
@@ -353,30 +360,42 @@ def build_app():
                 gr.HTML(TUTORIAL_HTML)
         gr.Markdown("본 페이지는 SKALA 교육생이 제작한 **교육용 가상 데모 버전**으로, SK AX의 공식 서비스가 아닙니다. 로고·상표는 SK㈜ AX의 자산이며 교육 목적 표시로만 사용했습니다. 직군은 학습용 가상 분류이며 실제 조직·부서·내규를 나타내지 않습니다. 원문 인용의 존재를 검사하지만 설명과 정답의 의미적 정확성까지 보장하지는 않습니다.")
         outputs = [state, lesson, status, *radios, feedback, grade_button]
-        controls = [source, level, mode, consent, role, example, sample, submit, grade_button]
+        controls = [source, level, mode, consent, role, example, sample, submit, grade_button, question, example_answerable, example_unanswerable, ask_button]
         generation = submit.click(lambda: [gr.update(interactive=False) for _ in controls], outputs=controls, queue=False, api_name=False)
         generation = generation.then(run, [source, level, mode, consent, role], outputs, concurrency_limit=1, api_name=False)
         generation.then(lambda: [gr.update(interactive=True) for _ in controls], outputs=controls, queue=False, api_name=False)
-        grade_button.click(check, [state, *radios], [feedback, summary_box, report_button, report_output], api_name=False)
+        grade_button.click(check, [state, *radios], [feedback, summary_box, report_button, report_output, *radios], api_name=False)
         report_button.click(make_report, [state, summary_box, *radios], report_output, api_name=False)
-        ask_button.click(ask_run, [source, question, level, mode, consent, role], answer_html, concurrency_limit=1, api_name=False)
+        ask_event = ask_button.click(lambda: [gr.update(interactive=False) for _ in controls], outputs=controls, queue=False, api_name=False)
+        ask_event = ask_event.then(ask_run, [source, question, level, mode, consent, role], answer_html, concurrency_limit=1, api_name=False)
+        ask_event.then(lambda: [gr.update(interactive=True) for _ in controls], outputs=controls, queue=False, api_name=False)
+        question.change(lambda: "", outputs=answer_html, queue=False, api_name=False)
         example_answerable.click(lambda: DEMO_ANSWERABLE_QUESTION, outputs=question, queue=False, api_name=False)
         example_unanswerable.click(lambda: DEMO_UNANSWERABLE_QUESTION, outputs=question, queue=False, api_name=False)
-        generation.then(lambda: "", outputs=answer_html, queue=False, api_name=False)
-        def reset():
-            notice = "자료나 설정이 바뀌어 이전 결과를 지웠습니다. \'복습 자료 만들기\'를 다시 눌러 주세요."
-            return (None, f"<p>{notice}</p>", notice,
+        generation.then(lambda: ("", gr.update(value="", visible=False), gr.update(visible=False), gr.update(value="", visible=False)),
+                        outputs=[answer_html, summary_box, report_button, report_output], queue=False, api_name=False)
+        def reset(previous):
+            # 생성 이력이 없으면(처음 예제를 불러오는 중이면) '지웠습니다' 경고 대신 초기 안내를 유지한다
+            if previous is None:
+                lesson_html, notice = INITIAL_LESSON_HTML, ""
+            else:
+                notice = "자료나 설정이 바뀌어 이전 결과를 지웠습니다. '복습 자료 만들기'를 다시 눌러 주세요."
+                lesson_html = f"<p>{notice}</p>"
+            return (None, lesson_html, notice,
                     *[gr.update(value=None, choices=[], visible=False) for _ in range(3)],
                     "", gr.update(visible=False), "", "",
                     gr.update(value="", visible=False), gr.update(visible=False), gr.update(value="", visible=False))
         for component in [source, level, mode, role]:
-            component.change(reset, outputs=outputs + [answer_html, question, summary_box, report_button, report_output], queue=False, api_name=False)
+            component.change(reset, inputs=state, outputs=outputs + [answer_html, question, summary_box, report_button, report_output], queue=False, api_name=False)
         role.change(lambda value: ROLE_GUIDES[value], inputs=role, outputs=role_note, queue=False, api_name=False)
         def select_example(key):
             if key == "default":
                 return SAMPLE, "샘플 데모", False, "기본 예제 · 직접 작성한 가상 교육자료(synthetic). 실제 사내 교육자료가 아닙니다.", "공통", "비전공자"
             case = examples[key]
-            return case["source"], "AI 생성", False, f"{safe(case['title'])} · 가상 교육자료(synthetic). 동의 후 ‘복습 자료 만들기’를 누르면 API가 호출됩니다.", case.get("role", "공통"), case.get("level", "비전공자")
+            note = (f"{safe(case['title'])} · 가상 교육자료(synthetic). 동의 후 ‘복습 자료 만들기’를 누르면 API가 호출됩니다."
+                    if live_enabled else
+                    f"{safe(case['title'])} · 가상 교육자료(synthetic). 이 공개 데모 서버는 AI 생성이 잠겨 있어 실행은 로컬에서만 가능해요 — 자료 내용은 자유롭게 살펴보세요.")
+            return case["source"], "AI 생성", False, note, case.get("role", "공통"), case.get("level", "비전공자")
         sample.click(select_example, inputs=example, outputs=[source, mode, consent, example_note, role, level], queue=False, api_name=False)
         sample.click(lambda value: gr.update(value=value), inputs=example, outputs=example, queue=False, api_name=False)
     return demo

@@ -10,6 +10,7 @@ ROLE_GUIDES = {
     "PM컨설팅": "고객의 요구, 업무 흐름, 프로젝트 의사결정 관점으로 이해합니다.",
 }
 LEVEL_CHOICES = [("입문 · 용어부터", "비전공자"), ("기초 · 개념 연결", "기초 지식 보유"), ("실무 연결 · 적용과 한계", "실무 연결")]
+LEVEL_LABELS = {value: label for label, value in LEVEL_CHOICES}  # 내부값 → 화면 표시 라벨
 
 def load_examples(path=None):
     """명시적으로 synthetic인 평가 자료만 표시합니다. 실패 시 기본 예제로 대체합니다."""

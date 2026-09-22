@@ -12,7 +12,7 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(load_examples("/nonexistent/ax-evaluation.json"), [])
 
     def test_public_api_requires_auth(self):
-        with patch.dict(os.environ, {"HOST": "0.0.0.0", "OPENAI_API_KEY": "test-placeholder"}, clear=True):
+        with patch.dict(os.environ, {"HOST": "0.0.0.0", "OPENAI_API_KEY": "test-placeholder", "AX_LIVE_ENABLED": "1"}, clear=True):
             with self.assertRaisesRegex(ValueError, "외부 접속"):
                 server_settings()
         with patch.dict(os.environ, {"HOST": "0.0.0.0", "OPENAI_API_KEY": "test-placeholder", "AX_LIVE_ENABLED": "0"}, clear=True):
