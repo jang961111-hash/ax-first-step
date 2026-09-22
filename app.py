@@ -13,34 +13,61 @@ load_dotenv(ROOT / ".env")
 load_dotenv(ROOT.parent / ".env")
 
 CSS = """
-/* SK 계열 색상은 공개 CI 페이지 참고값(자체 표기): SK Red #EA002C, Orange #F47725. 공식 로고·전용 서체는 사용권 미확인으로 미사용. */
-.gradio-container {max-width:1240px!important;background:#faf9f8;color:#1a1a1a;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;}
-#masthead {position:relative;overflow:hidden;background:linear-gradient(118deg,#8f0018 0%,#ea002c 52%,#f47725 100%);color:#fff;padding:34px 38px;border-radius:20px;}
-#masthead::before {content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.09);}
-#masthead::after {content:"";position:absolute;right:90px;bottom:-120px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06);}
-#masthead small {display:inline-block;letter-spacing:2.5px;font-weight:700;font-size:12px;color:#ffd9c2;text-transform:uppercase;background:rgba(0,0,0,.18);padding:5px 12px;border-radius:999px;}
-#masthead h1 {color:#fff;font-size:38px;font-weight:800;letter-spacing:-1.5px;margin:14px 0 8px;}
-#masthead p {color:#ffe9dd;font-size:15px;position:relative;z-index:1;}
-.learning-path {display:flex;gap:12px;align-items:center;padding:18px 8px;color:#1a1a1a;font-size:14px;flex-wrap:wrap;}
-.learning-path strong {background:#fff;padding:10px 16px;border-radius:10px 10px 0 0;border-bottom:3px solid #ea002c;box-shadow:0 2px 8px rgba(26,26,26,.06);}
-.learning-path strong em {font-style:normal;color:#ea002c;font-weight:800;margin-right:6px;}
-.learning-path span {color:#f47725;font-weight:700;}
-.concept {padding:16px 20px;margin:14px 0;background:#fff;border-left:4px solid #ea002c;border-radius:0 12px 12px 0;box-shadow:0 2px 10px rgba(26,26,26,.05);}
-.work-example {padding:16px 20px;background:#fff3e8;border-left:4px solid #f47725;border-radius:0 12px 12px 0;color:#1a1a1a;}
-.work-example small {color:#b35008;font-weight:700;letter-spacing:1px;}
-.source-note {color:#6b6560;font-size:13px;}
-.concept blockquote {border-left:2px solid #f47725;padding-left:14px;color:#4a4440;}
-.score-track {height:12px;border-radius:8px;background:#f0e9e4;overflow:hidden;margin:12px 0 20px;}
+/* 디자인 토큰 — SK커리어스저널 문법 차용: 밝은 피치 바탕, 레드는 타이포·액션에만.
+   색상은 공개 CI 참고값(자체 표기): sk-red #EA002C, sk-orange #F47725.
+   peach-mist #FFF1EC / peach-deep #FFE3D8 / ink #2B2320 / cloud #FFFFFF.
+   공식 로고·전용 서체는 사용권 미확인으로 미사용. */
+.gradio-container {max-width:1280px!important;background:linear-gradient(175deg,#fff1ec 0%,#ffe9e0 40%,#fdf6f2 100%);color:#2b2320;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;}
+#topbar {position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:12px;padding:10px 18px;margin:-8px -8px 6px;background:rgba(255,244,238,.85);backdrop-filter:blur(10px);border-bottom:1px solid #ffd9c9;border-radius:0 0 14px 14px;}
+#topbar .wordmark {font-weight:800;font-size:17px;letter-spacing:-.5px;color:#2b2320;}
+#topbar .wordmark b {color:#ea002c;}
+#topbar .tag {margin-left:auto;font-size:11.5px;font-weight:700;color:#a3542f;background:#ffe3d8;padding:4px 10px;border-radius:999px;white-space:nowrap;}
+#hero {position:relative;overflow:hidden;display:flex;flex-wrap:wrap;gap:28px;align-items:center;padding:44px 44px 58px;border-radius:24px;background:radial-gradient(120% 160% at 15% 0%,#fff 0%,#fff1ec 45%,#ffe3d8 100%);box-shadow:0 14px 40px rgba(234,0,44,.07);}
+#hero::before {content:"";position:absolute;right:-50px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffd2c2,#f4772522 70%);filter:blur(2px);}
+#hero::after {content:"";position:absolute;left:34%;bottom:-90px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffc9d4,#ea002c14 72%);}
+.hero-copy {flex:1 1 380px;min-width:280px;position:relative;z-index:1;}
+.hero-copy .pill {display:inline-block;background:#fff;border:1.5px solid #ffc9b4;color:#ea002c;font-weight:800;font-size:12.5px;letter-spacing:.8px;padding:7px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(234,0,44,.10);}
+.hero-copy h1 {margin:16px 0 10px;font-size:clamp(27px,4.6vw,46px);line-height:1.16;font-weight:800;letter-spacing:-1.8px;color:#ea002c;}
+.hero-copy h1 small {display:block;font-size:.42em;font-weight:700;color:#2b2320;letter-spacing:-.3px;margin-top:8px;}
+.hero-copy p {color:#6b5a52;font-size:14.5px;line-height:1.75;max-width:52ch;}
+.hero-stats {flex:0 1 300px;display:grid;gap:12px;position:relative;z-index:1;min-width:240px;}
+.stat {display:flex;align-items:baseline;gap:12px;background:rgba(255,255,255,.88);border:1px solid #ffe0d2;border-radius:16px;padding:13px 18px;box-shadow:0 6px 18px rgba(43,35,32,.05);}
+.stat em {font-style:normal;font-weight:800;font-size:21px;color:#ea002c;letter-spacing:-.5px;min-width:74px;}
+.stat span {font-size:12.5px;color:#6b5a52;line-height:1.4;}
+.runway {position:absolute;left:44px;right:44px;bottom:26px;height:5px;border-radius:99px;background:linear-gradient(90deg,#ea002c 0%,#f47725 55%,#ffd9c9 100%);opacity:.85;}
+.runway i {position:absolute;left:17%;top:50%;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:50%;background:#fff;border:4px solid #ea002c;box-shadow:0 0 0 5px #ffffff88;}
+.journey {display:flex;align-items:stretch;gap:0;padding:20px 4px 8px;overflow-x:auto;}
+.journey .j-step {flex:1;display:flex;flex-direction:column;gap:5px;padding:12px 16px;background:#fff;border-radius:14px;box-shadow:0 3px 12px rgba(43,35,32,.06);min-width:150px;}
+.journey .j-step em {font-style:normal;font-weight:800;color:#f47725;font-size:12px;letter-spacing:2px;}
+.journey .j-step.active em {color:#ea002c;}
+.journey .j-step span {font-weight:700;font-size:14px;color:#2b2320;}
+.journey .j-link {align-self:center;flex:0 0 26px;height:3px;margin:0 2px;border-radius:9px;background:linear-gradient(90deg,#ea002c55,#f4772555);}
+.concept {padding:16px 20px;margin:14px 0;background:#fff;border-left:4px solid #ea002c;border-radius:0 14px 14px 0;box-shadow:0 3px 14px rgba(43,35,32,.05);}
+.work-example {padding:16px 20px;background:#fff;border-left:4px solid #f47725;border-radius:0 14px 14px 0;box-shadow:0 3px 14px rgba(43,35,32,.05);}
+.work-example small {color:#c05f13;font-weight:700;letter-spacing:1px;}
+.source-note {color:#8a766c;font-size:13px;}
+.concept blockquote {border-left:2px solid #f47725;padding-left:14px;color:#5c4c44;}
+.score-track {height:12px;border-radius:8px;background:#ffe3d8;overflow:hidden;margin:12px 0 20px;}
 .score-fill {height:100%;background:linear-gradient(90deg,#ea002c,#f47725);}
-.answer-badge {display:inline-block;padding:4px 10px;border-radius:6px;font-size:13px;font-weight:700;background:#e6f2ec;color:#185641;}
-.answer-badge.review {background:#fdecec;color:#a3001f;}
+.answer-badge {display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:#e6f2ec;color:#185641;}
+.answer-badge.review {background:#ffe3e8;color:#a3001f;}
 .prose {line-height:1.8;}
-ul.options, .options, [role="listbox"] {background:#ffffff!important;border:1px solid #e8ddd4!important;box-shadow:0 10px 28px rgba(26,26,26,.16)!important;}
+ul.options, .options, [role="listbox"] {background:#ffffff!important;border:1px solid #ffd9c9!important;box-shadow:0 12px 30px rgba(43,35,32,.16)!important;}
 ul.options li, [role="option"] {background:#ffffff;}
-ul.options li:hover, [role="option"]:hover {background:#fff3e8;}
+ul.options li:hover, [role="option"]:hover {background:#fff1ec;}
 button:focus-visible {outline:3px solid #ea002c!important;outline-offset:3px;}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
-@media(max-width:640px){#masthead{padding:22px;}#masthead h1{font-size:26px;}}
+@media(max-width:900px){
+  #hero {padding:26px 22px 44px;gap:18px;}
+  .runway {left:22px;right:22px;bottom:18px;}
+  .hero-stats {flex:1 1 100%;grid-template-columns:1fr;}
+  .stat em {font-size:18px;min-width:64px;}
+  .journey .j-step {min-width:128px;padding:10px 12px;}
+  #topbar {margin:-8px -4px 4px;}
+}
+@media(min-width:901px){
+  .hero-stats {grid-template-columns:1fr;}
+}
 """
 
 def safe(value):
@@ -104,8 +131,18 @@ def ask_run(source, question, level, mode, consent, role="공통"):
 def build_app():
     examples = {case["id"]: case for case in load_examples()}
     with gr.Blocks(title="AX 첫걸음 | 신입사원 교육 복습") as demo:
-        gr.HTML('<header id="masthead"><small>SK AX 신입사원 온보딩 · 가상 학습 시제품(비공식)</small><h1>AX 첫걸음 — 오늘의 배움, 내 일로 만들기.</h1><p>적극적으로 배우고, 질문하고, 교류하는 신입의 첫걸음 — 소프트랜딩 교육 복습부터 패기 있게 시작해요. 본 화면은 개인 학습용이며 SK AX의 공식 서비스·내부 교육자료가 아닙니다.</p></header>')
-        gr.HTML('<nav class="learning-path" aria-label="학습 순서"><strong><em>01</em>소프트랜딩 · 오늘의 자료</strong><span aria-hidden="true">→</span><strong><em>02</em>직무에 연결</strong><span aria-hidden="true">→</span><strong><em>03</em>복습으로 확인</strong></nav>')
+        gr.HTML('<div id="topbar"><span class="wordmark">AX <b>첫걸음</b></span><span class="tag">가상 학습 시제품 · 비공식</span></div>'
+                '<header id="hero"><div class="hero-copy"><span class="pill">SK AX 신입사원 온보딩 리허설</span>'
+                '<h1>오늘 배운 게,<br>진짜 내 일이 되도록.<small>소프트랜딩 교육 복습 대시보드</small></h1>'
+                '<p>입문교육에서 받은 자료를 붙여 넣으면 — 쉬운 설명, 직무 연결, 근거 있는 복습 문제까지. 적극적으로 배우고, 질문하고, 확인하세요. 본 화면은 개인 학습용이며 SK AX의 공식 서비스·내부 교육자료가 아닙니다.</p></div>'
+                '<div class="hero-stats"><div class="stat"><em>4 직군</em><span>개발·클라우드운영·데이터AI·PM컨설팅 학습 관점</span></div>'
+                '<div class="stat"><em>3 단계</em><span>입문 → 기초 → 실무 연결, 내 수준에 맞춰</span></div>'
+                '<div class="stat"><em>근거 ON</em><span>원문에 없는 설명·정답은 화면에 오지 못해요</span></div></div>'
+                '<div class="runway"><i></i></div></header>')
+        gr.HTML('<nav class="journey" aria-label="학습 순서">'
+                '<div class="j-step active"><em>STEP 01</em><span>소프트랜딩 · 오늘의 자료</span></div><i class="j-link" aria-hidden="true"></i>'
+                '<div class="j-step"><em>STEP 02</em><span>직무에 연결해 이해</span></div><i class="j-link" aria-hidden="true"></i>'
+                '<div class="j-step"><em>STEP 03</em><span>복습 문제로 확인</span></div></nav>')
         state = gr.State(None)
         with gr.Row():
             with gr.Column(scale=5):
