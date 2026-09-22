@@ -12,3 +12,4 @@ data/raw/
 reports/private/
 *.log
 assets/
+dist-space/
