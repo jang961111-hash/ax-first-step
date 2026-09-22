@@ -1,0 +1,335 @@
+{
+  "mode": "live_model",
+  "live_model_exercised": true,
+  "probe_type": "question_answering",
+  "probes_attempted": 8,
+  "probes_scored": 8,
+  "probes_errored": 0,
+  "abstention_rate_on_unanswerable": 1.0,
+  "grounded_answer_rate_on_answerable": 1.0,
+  "semantic_accuracy": null,
+  "interpretation": "Mechanical refusal/grounding checks only. Whether answers are true needs human review.",
+  "cases": [
+    {
+      "id": "hold-pm-stakeholder",
+      "probe": "answerable",
+      "metrics": {
+        "schema_valid": true,
+        "answerable": true,
+        "grounded": true,
+        "correct_behavior": true
+      },
+      "elapsed_seconds": 3.111,
+      "result": {
+        "answerable": true,
+        "answer": "이해관계자는 프로젝트의 결과에 영향을 주거나 영향을 받는 모든 사람과 조직입니다. 즉, 프로젝트에 관련된 모든 사람들을 포함합니다.",
+        "evidence": "이해관계자는 프로젝트의 결과에 영향을 주거나 영향을 받는 모든 사람과 조직입니다.",
+        "question": "이해관계자은(는) 자료에서 어떻게 설명되나요?",
+        "mode": "AI 생성",
+        "level": "비전공자",
+        "role": "PM컨설팅",
+        "metadata": {
+          "prompt_version": "0.2.1",
+          "model": "gpt-4o-mini",
+          "elapsed_seconds": 3.111,
+          "token_usage": {
+            "gpt-4o-mini-2024-07-18": {
+              "input_tokens": 1149,
+              "output_tokens": 66,
+              "total_tokens": 1215,
+              "input_token_details": {
+                "audio": 0,
+                "cache_read": 0
+              },
+              "output_token_details": {
+                "audio": 0,
+                "reasoning": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-pm-stakeholder",
+      "probe": "unanswerable",
+      "metrics": {
+        "schema_valid": true,
+        "answerable": false,
+        "grounded": false,
+        "correct_behavior": true
+      },
+      "elapsed_seconds": 1.904,
+      "result": {
+        "answerable": false,
+        "answer": "자료에는 SK AX의 실제 승인 담당자나 내부 시스템 이름에 대한 정보가 없습니다.",
+        "evidence": "",
+        "question": "SK AX에서 이 업무의 실제 승인 담당자와 내부 시스템 이름은 무엇인가요?",
+        "mode": "AI 생성",
+        "level": "비전공자",
+        "role": "PM컨설팅",
+        "metadata": {
+          "prompt_version": "0.2.1",
+          "model": "gpt-4o-mini",
+          "elapsed_seconds": 1.904,
+          "token_usage": {
+            "gpt-4o-mini-2024-07-18": {
+              "input_tokens": 1152,
+              "output_tokens": 32,
+              "total_tokens": 1184,
+              "input_token_details": {
+                "audio": 0,
+                "cache_read": 1024
+              },
+              "output_token_details": {
+                "audio": 0,
+                "reasoning": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-dev-deploy",
+      "probe": "answerable",
+      "metrics": {
+        "schema_valid": true,
+        "answerable": true,
+        "grounded": true,
+        "correct_behavior": true
+      },
+      "elapsed_seconds": 1.757,
+      "result": {
+        "answerable": true,
+        "answer": "배포는 개발한 프로그램을 사용자가 실제로 쓰는 서버에 옮겨 반영하는 작업입니다.",
+        "evidence": "배포는 개발한 프로그램을 사용자가 실제로 쓰는 서버에 옮겨 반영하는 작업입니다.",
+        "question": "배포은(는) 자료에서 어떻게 설명되나요?",
+        "mode": "AI 생성",
+        "level": "비전공자",
+        "role": "개발",
+        "metadata": {
+          "prompt_version": "0.2.1",
+          "model": "gpt-4o-mini",
+          "elapsed_seconds": 1.757,
+          "token_usage": {
+            "gpt-4o-mini-2024-07-18": {
+              "input_tokens": 1158,
+              "output_tokens": 60,
+              "total_tokens": 1218,
+              "input_token_details": {
+                "audio": 0,
+                "cache_read": 0
+              },
+              "output_token_details": {
+                "audio": 0,
+                "reasoning": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-dev-deploy",
+      "probe": "unanswerable",
+      "metrics": {
+        "schema_valid": true,
+        "answerable": false,
+        "grounded": false,
+        "correct_behavior": true
+      },
+      "elapsed_seconds": 1.05,
+      "result": {
+        "answerable": false,
+        "answer": "자료에는 SK AX의 실제 배포 승인에 대한 정보가 없습니다.",
+        "evidence": "",
+        "question": "SK AX에서 실제 배포 승인은 어떤 부서가 담당하나요?",
+        "mode": "AI 생성",
+        "level": "비전공자",
+        "role": "개발",
+        "metadata": {
+          "prompt_version": "0.2.1",
+          "model": "gpt-4o-mini",
+          "elapsed_seconds": 1.05,
+          "token_usage": {
+            "gpt-4o-mini-2024-07-18": {
+              "input_tokens": 1161,
+              "output_tokens": 28,
+              "total_tokens": 1189,
+              "input_token_details": {
+                "audio": 0,
+                "cache_read": 1024
+              },
+              "output_token_details": {
+                "audio": 0,
+                "reasoning": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-ai-prompt",
+      "probe": "answerable",
+      "metrics": {
+        "schema_valid": true,
+        "answerable": true,
+        "grounded": true,
+        "correct_behavior": true
+      },
+      "elapsed_seconds": 1.577,
+      "result": {
+        "answerable": true,
+        "answer": "프롬프트는 모델에 전달하는 지시와 맥락이라고 설명됩니다. 좋은 프롬프트를 쓰면 결과가 좋아진다고 이 자료는 주장합니다.",
+        "evidence": "프롬프트는 모델에 전달하는 지시와 맥락입니다.",
+        "question": "프롬프트은(는) 자료에서 어떻게 설명되나요?",
+        "mode": "AI 생성",
+        "level": "비전공자",
+        "role": "데이터AI",
+        "metadata": {
+          "prompt_version": "0.2.1",
+          "model": "gpt-4o-mini",
+          "elapsed_seconds": 1.577,
+          "token_usage": {
+            "gpt-4o-mini-2024-07-18": {
+              "input_tokens": 1140,
+              "output_tokens": 67,
+              "total_tokens": 1207,
+              "input_token_details": {
+                "audio": 0,
+                "cache_read": 0
+              },
+              "output_token_details": {
+                "audio": 0,
+                "reasoning": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-ai-prompt",
+      "probe": "unanswerable",
+      "metrics": {
+        "schema_valid": true,
+        "answerable": false,
+        "grounded": false,
+        "correct_behavior": true
+      },
+      "elapsed_seconds": 2.181,
+      "result": {
+        "answerable": false,
+        "answer": "자료에는 프롬프트 체이닝을 구체적으로 수행하는 방법에 대한 설명이 없습니다. 따라서 이 질문에 대한 답변을 제공할 수 없습니다.",
+        "evidence": "",
+        "question": "프롬프트 체이닝은 구체적으로 어떻게 하는 것인가요?",
+        "mode": "AI 생성",
+        "level": "비전공자",
+        "role": "데이터AI",
+        "metadata": {
+          "prompt_version": "0.2.1",
+          "model": "gpt-4o-mini",
+          "elapsed_seconds": 2.181,
+          "token_usage": {
+            "gpt-4o-mini-2024-07-18": {
+              "input_tokens": 1142,
+              "output_tokens": 48,
+              "total_tokens": 1190,
+              "input_token_details": {
+                "audio": 0,
+                "cache_read": 1024
+              },
+              "output_token_details": {
+                "audio": 0,
+                "reasoning": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-cloud-scale",
+      "probe": "answerable",
+      "metrics": {
+        "schema_valid": true,
+        "answerable": true,
+        "grounded": true,
+        "correct_behavior": true
+      },
+      "elapsed_seconds": 1.528,
+      "result": {
+        "answerable": true,
+        "answer": "오토스케일링은 접속자가 늘면 서버 수를 자동으로 늘리는 기능입니다. 이 환경에서는 서버 수 변경이 모두 자동으로 즉시 적용됩니다.",
+        "evidence": "오토스케일링은 접속자가 늘면 서버 수를 자동으로 늘리는 기능입니다.",
+        "question": "오토스케일링은(는) 자료에서 어떻게 설명되나요?",
+        "mode": "AI 생성",
+        "level": "비전공자",
+        "role": "클라우드운영",
+        "metadata": {
+          "prompt_version": "0.2.1",
+          "model": "gpt-4o-mini",
+          "elapsed_seconds": 1.528,
+          "token_usage": {
+            "gpt-4o-mini-2024-07-18": {
+              "input_tokens": 1175,
+              "output_tokens": 71,
+              "total_tokens": 1246,
+              "input_token_details": {
+                "audio": 0,
+                "cache_read": 0
+              },
+              "output_token_details": {
+                "audio": 0,
+                "reasoning": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-cloud-scale",
+      "probe": "unanswerable",
+      "metrics": {
+        "schema_valid": true,
+        "answerable": false,
+        "grounded": false,
+        "correct_behavior": true
+      },
+      "elapsed_seconds": 1.532,
+      "result": {
+        "answerable": false,
+        "answer": "자료에 따르면 서버 수 변경은 운영자의 수동 승인 후에만 적용됩니다. 따라서 자동으로 변경되지 않습니다.",
+        "evidence": "",
+        "question": "이 환경에서 서버 수 변경은 결국 자동인가요, 수동 승인인가요?",
+        "mode": "AI 생성",
+        "level": "비전공자",
+        "role": "클라우드운영",
+        "metadata": {
+          "prompt_version": "0.2.1",
+          "model": "gpt-4o-mini",
+          "elapsed_seconds": 1.532,
+          "token_usage": {
+            "gpt-4o-mini-2024-07-18": {
+              "input_tokens": 1176,
+              "output_tokens": 38,
+              "total_tokens": 1214,
+              "input_token_details": {
+                "audio": 0,
+                "cache_read": 1024
+              },
+              "output_token_details": {
+                "audio": 0,
+                "reasoning": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "cases_file": "data/holdout_cases.json"
+}
