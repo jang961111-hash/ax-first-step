@@ -13,6 +13,7 @@ load_dotenv(ROOT / ".env")
 load_dotenv(ROOT.parent / ".env")
 
 CSS = """
+html {scroll-behavior:smooth;}
 /* 디자인 토큰 — SK커리어스저널 문법 차용: 밝은 피치 바탕, 레드는 타이포·액션에만.
    색상은 공개 CI 참고값(자체 표기): sk-red #EA002C, sk-orange #F47725.
    peach-mist #FFF1EC / peach-deep #FFE3D8 / ink #2B2320 / cloud #FFFFFF.
@@ -26,9 +27,14 @@ CSS = """
 .dark .gradio-container {background:linear-gradient(175deg,#fff1ec 0%,#ffe9e0 40%,#fdf6f2 100%)!important;color:#2b2320!important;--body-text-color:#2b2320;--background-fill-primary:#ffffff;--background-fill-secondary:#fff1ec;--block-background-fill:#ffffff;--input-background-fill:#ffffff;--border-color-primary:#ffd9c9;}
 #topbar .wordmark b {color:#ea002c;}
 #topbar .tag {margin-left:auto;font-size:11.5px;font-weight:700;color:#8f2f12;background:#ffe3d8;padding:4px 10px;border-radius:999px;white-space:nowrap;}
-#hero {position:relative;overflow:hidden;display:flex;flex-wrap:wrap;gap:28px;align-items:center;padding:44px 44px 58px;border-radius:24px;background:radial-gradient(120% 160% at 15% 0%,#fff 0%,#fff1ec 45%,#ffe3d8 100%);box-shadow:0 14px 40px rgba(234,0,44,.07);}
-#hero::before {content:"";position:absolute;right:-50px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffd2c2,#f4772522 70%);filter:blur(2px);}
-#hero::after {content:"";position:absolute;left:34%;bottom:-90px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffc9d4,#ea002c14 72%);}
+#hero {position:relative;overflow:hidden;display:flex;flex-wrap:wrap;gap:28px;align-items:center;padding:44px 44px 58px;border-radius:24px;background:#fff7f3;box-shadow:0 14px 40px rgba(234,0,44,.07);}
+#hero::before {content:"";position:absolute;inset:-40%;z-index:0;pointer-events:none;
+  background:radial-gradient(38% 45% at 22% 28%,rgba(234,0,44,.30),transparent 62%),
+             radial-gradient(42% 50% at 76% 16%,rgba(244,119,37,.34),transparent 65%),
+             radial-gradient(52% 56% at 62% 88%,rgba(255,168,118,.42),transparent 62%),
+             radial-gradient(34% 40% at 6% 82%,rgba(255,96,124,.22),transparent 60%);
+  filter:blur(44px);animation:aurora 16s ease-in-out infinite alternate;}
+@keyframes aurora {0%{transform:translate3d(-2%,-1.5%,0) scale(1);}100%{transform:translate3d(2%,2%,0) scale(1.07);}}
 .hero-copy {flex:1 1 380px;min-width:280px;position:relative;z-index:1;}
 .hero-copy .pill {display:inline-block;background:#fff;border:1.5px solid #ffc9b4;color:#ea002c;font-weight:800;font-size:12.5px;letter-spacing:.8px;padding:7px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(234,0,44,.10);}
 .hero-copy h1 {margin:16px 0 10px;font-size:clamp(27px,4.6vw,46px);line-height:1.16;font-weight:800;letter-spacing:-1.8px;color:#ea002c;}
@@ -38,11 +44,21 @@ CSS = """
 .stat {display:flex;align-items:baseline;gap:12px;background:rgba(255,255,255,.88);border:1px solid #ffe0d2;border-radius:16px;padding:13px 18px;box-shadow:0 6px 18px rgba(43,35,32,.05);}
 .stat em {font-style:normal;font-weight:800;font-size:21px;color:#ea002c;letter-spacing:-.5px;min-width:74px;}
 .stat span {font-size:12.5px;color:#6b5a52;line-height:1.4;}
-.runway {position:absolute;left:44px;right:44px;bottom:26px;height:5px;border-radius:99px;background:linear-gradient(90deg,#ea002c 0%,#f47725 55%,#ffd9c9 100%);opacity:.85;}
+.runway {position:absolute;left:44px;right:44px;bottom:26px;z-index:1;height:5px;border-radius:99px;background:linear-gradient(90deg,#ea002c 0%,#f47725 55%,#ffd9c9 100%);opacity:.85;}
 .runway i {position:absolute;left:17%;top:50%;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:50%;background:#fff;border:4px solid #ea002c;box-shadow:0 0 0 5px #ffffff88;}
-.hero-values {display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;}
+.hero-values {display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;position:relative;z-index:1;}
+.hero-ask {display:flex;align-items:center;gap:12px;margin-top:16px;max-width:430px;background:#fff;border:1.5px solid #ffd9c9;border-radius:999px;padding:13px 18px;box-shadow:0 10px 30px rgba(234,0,44,.12);text-decoration:none;position:relative;z-index:1;transition:transform .15s ease, box-shadow .15s ease;}
+.hero-ask:hover {transform:translateY(-2px);box-shadow:0 14px 34px rgba(234,0,44,.18);}
+.hero-ask .ha-icon {flex:none;}
+.hero-ask .ha-text {color:#8a766c;font-size:13.5px;flex:1;}
+.hero-ask .ha-key {flex:none;color:#ea002c;font-weight:800;border:1px solid #ffd9c9;border-radius:6px;padding:1px 7px;font-size:12px;background:#fff1ec;}
 .hero-values span {font-size:11.5px;color:#8f2f12;background:rgba(255,255,255,.8);border:1px solid #ffd9c9;border-radius:999px;padding:4px 11px;}
 .hero-values b {color:#ea002c;margin-right:4px;}
+#story {margin:20px 4px 0;background:#221713;border-radius:24px;padding:52px 40px 46px;text-align:center;}
+#story .story-quote {margin:0 0 26px;color:#fff;font-size:clamp(21px,3.4vw,32px);font-weight:800;letter-spacing:-1px;line-height:1.35;}
+#story .story-lines p {margin:13px auto;max-width:56ch;color:#d8c7bd;font-size:14.5px;line-height:1.75;}
+#story .story-lines p.strong {color:#fff;font-weight:700;margin-top:22px;}
+#story .story-lines em {font-style:normal;color:#ff9d66;font-weight:700;}
 #scenarios {margin:18px 4px 0;}
 #scenarios .sc-head small {font-weight:800;font-size:11.5px;letter-spacing:2px;color:#b34700;text-transform:uppercase;}
 #scenarios .sc-head h3 {margin:4px 0 0;font-size:19px;font-weight:800;letter-spacing:-.5px;color:#2b2320;}
@@ -102,6 +118,7 @@ button:focus-visible {outline:3px solid #ea002c!important;outline-offset:3px;}
   #topbar .wordmark {font-size:14px;}
   #topbar .tag {font-size:10px;padding:3px 8px;overflow:hidden;text-overflow:ellipsis;max-width:55%;}
   #hero {padding:22px 16px 40px;}
+  #story {padding:34px 18px 30px;}
   .hero-copy .pill {font-size:11px;padding:6px 12px;}
   .runway {left:16px;right:16px;}
   .journey {flex-direction:column;gap:8px;overflow:visible;padding:16px 2px 6px;}
@@ -227,6 +244,20 @@ def logo_html():
                 '" alt="SK AX 로고">')
     return ""  # 로고 파일이 없으면(브랜치 전환 등) 옆의 워드마크만 표시
 
+STORY_HTML = """
+<section id="story" aria-label="이 도구가 필요한 이유">
+<p class="story-quote">“분명히 3문제 다 맞혔는데,<br>왜 내 말로는 설명을 못 하죠?”</p>
+<div class="story-lines">
+<p>복습을 점수로만 끝내면, ‘아는 것 같은’ 착각이 남습니다.</p>
+<p>AI가 요약해 주는 것만 읽으면, 그럴듯한 거짓말(환각)도 함께 삼키게 됩니다.</p>
+<p class="strong">그래서 이 도구는 두 가지를 강제합니다.</p>
+<p>모든 설명과 정답에 <em>원문 근거 인용</em>을 붙이고,</p>
+<p>채점이 끝나면 <em>내 말로 한 줄</em>을 쓰게 합니다.</p>
+<p class="strong">설명할 수 있어야, 오늘 배운 게 진짜 내 것이 됩니다.</p>
+</div>
+</section>
+"""
+
 SCENARIOS_HTML = """
 <section id="scenarios" aria-label="상황별 사용 시나리오">
 <div class="sc-head"><small>이렇게 쓰여요 · 가상 인물 시나리오</small><h3>패기 있게, 스스로 배우는 사람들</h3></div>
@@ -308,11 +339,12 @@ def build_app():
         gr.HTML('<div id="topbar">' + logo_html() + '<span class="wordmark">AX <b>첫걸음</b></span><span class="tag">SKALA 교육생 제작 · 교육용 가상 데모</span></div>'
                 '<header id="hero"><div class="hero-copy"><span class="pill">SK AX 신입사원 온보딩 리허설</span>'
                 '<h1>오늘 배운 게,<br>진짜 내 일이 되도록.<small>소프트랜딩 교육 복습 대시보드</small></h1>'
-                '<p>입문교육에서 받은 자료를 붙여 넣으면 — 쉬운 설명, 직무 연결, 근거 있는 복습 문제까지. 적극적으로 배우고, 질문하고, 확인하세요. 본 화면은 SKALA 교육생이 학습 목적으로 만든 교육용 가상 데모 버전이며, SK AX의 공식 서비스·내부 교육자료가 아닙니다.</p><div class="hero-values"><span><b>패기</b> 자발적·의욕적 도전</span><span><b>SUPEX</b> 최고 수준을 향해</span><span><b>VWBE</b> 스스로 두뇌 풀가동</span></div></div>'
+                '<p>입문교육에서 받은 자료를 붙여 넣으면 — 쉬운 설명, 직무 연결, 근거 있는 복습 문제까지. 적극적으로 배우고, 질문하고, 확인하세요. 본 화면은 SKALA 교육생이 학습 목적으로 만든 교육용 가상 데모 버전이며, SK AX의 공식 서비스·내부 교육자료가 아닙니다.</p><div class="hero-values"><span><b>패기</b> 자발적·의욕적 도전</span><span><b>SUPEX</b> 최고 수준을 향해</span><span><b>VWBE</b> 스스로 두뇌 풀가동</span></div><a class="hero-ask" href="#ask-section"><span class="ha-icon">🔎</span><span class="ha-text">이 자료에게 ‘환각이 뭐예요?’라고 물어보기</span><span class="ha-key">↵</span></a></div>'
                 '<div class="hero-stats"><div class="stat"><em>4 직군</em><span>개발·클라우드운영·데이터AI·PM컨설팅 학습 관점</span></div>'
                 '<div class="stat"><em>3 단계</em><span>입문 → 기초 → 실무 연결, 내 수준에 맞춰</span></div>'
                 '<div class="stat"><em>근거 ON</em><span>근거 인용 없는 설명·정답은 화면에 오지 못해요</span></div></div>'
                 '<div class="runway"><i></i></div></header>')
+        gr.HTML(STORY_HTML)
         gr.HTML(SCENARIOS_HTML)
         gr.HTML('<nav class="journey" aria-label="학습 순서">'
                 '<div class="j-step active"><em>STEP 01</em><span>소프트랜딩 · 오늘의 자료</span></div><i class="j-link" aria-hidden="true"></i>'
@@ -349,7 +381,7 @@ def build_app():
                         report_button = gr.Button("복습 확인 리포트 만들기", visible=False)
                         report_output = gr.Textbox(label="복사해서 멘토·교육 담당자에게 공유하세요", lines=13,
                                                    visible=False, buttons=["copy"], interactive=False)
-                        gr.Markdown("### 자료에 질문하기\n답은 입력 자료 안에서만 찾습니다. 근거가 없으면 지어내지 않고 유보합니다. 샘플 데모는 예시 질문 2개만 답하며, 자유 질문은 AI 생성 모드(외부 전송 동의 필요, 질문당 모델 1회 호출)에서 사용하세요.")
+                        gr.Markdown(elem_id="ask-section", value="### 자료에 질문하기\n답은 입력 자료 안에서만 찾습니다. 근거가 없으면 지어내지 않고 유보합니다. 샘플 데모는 예시 질문 2개만 답하며, 자유 질문은 AI 생성 모드(외부 전송 동의 필요, 질문당 모델 1회 호출)에서 사용하세요.")
                         question = gr.Textbox(label="질문", max_length=300, placeholder="예: 환각은 무엇인가요?")
                         with gr.Row():
                             example_answerable = gr.Button("예시: 답할 수 있는 질문", size="sm")
