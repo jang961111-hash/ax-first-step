@@ -13,27 +13,34 @@ load_dotenv(ROOT / ".env")
 load_dotenv(ROOT.parent / ".env")
 
 CSS = """
-.gradio-container {max-width:1180px!important;background:#f4f7fb;color:#172b45;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;}
-#masthead {background:#172b45;color:white;padding:28px 32px;border-radius:16px;border-left:8px solid #e84663;}
-#masthead h1 {color:white;font-family:'Arial Rounded MT Bold','Apple SD Gothic Neo',sans-serif;font-size:36px;letter-spacing:-1.5px;}
-#masthead p {color:#e1eaf6;}
-.learning-path {display:flex;gap:12px;align-items:center;padding:18px 8px;color:#172b45;font-size:14px;flex-wrap:wrap;}
-.learning-path strong {background:#fff;padding:10px 14px;border-bottom:3px solid #e84663;}
-.concept {padding:16px 20px;margin:14px 0;background:#fff;border-left:4px solid #c4d1e3;border-radius:0 12px 12px 0;}
-.work-example {padding:16px 20px;background:#fbe8ed;border-radius:12px;color:#172b45;}
-.source-note {color:#52647a;font-size:13px;}
-.concept blockquote {border-left:2px solid #e84663;padding-left:14px;}
-.score-track {height:12px;border-radius:8px;background:#dbe3ee;overflow:hidden;margin:12px 0 20px;}
-.score-fill {height:100%;background:#276957;}
+/* SK 계열 색상은 공개 CI 페이지 참고값(자체 표기): SK Red #EA002C, Orange #F47725. 공식 로고·전용 서체는 사용권 미확인으로 미사용. */
+.gradio-container {max-width:1240px!important;background:#faf9f8;color:#1a1a1a;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;}
+#masthead {position:relative;overflow:hidden;background:linear-gradient(118deg,#8f0018 0%,#ea002c 52%,#f47725 100%);color:#fff;padding:34px 38px;border-radius:20px;}
+#masthead::before {content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.09);}
+#masthead::after {content:"";position:absolute;right:90px;bottom:-120px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06);}
+#masthead small {display:inline-block;letter-spacing:2.5px;font-weight:700;font-size:12px;color:#ffd9c2;text-transform:uppercase;background:rgba(0,0,0,.18);padding:5px 12px;border-radius:999px;}
+#masthead h1 {color:#fff;font-size:38px;font-weight:800;letter-spacing:-1.5px;margin:14px 0 8px;}
+#masthead p {color:#ffe9dd;font-size:15px;position:relative;z-index:1;}
+.learning-path {display:flex;gap:12px;align-items:center;padding:18px 8px;color:#1a1a1a;font-size:14px;flex-wrap:wrap;}
+.learning-path strong {background:#fff;padding:10px 16px;border-radius:10px 10px 0 0;border-bottom:3px solid #ea002c;box-shadow:0 2px 8px rgba(26,26,26,.06);}
+.learning-path strong em {font-style:normal;color:#ea002c;font-weight:800;margin-right:6px;}
+.learning-path span {color:#f47725;font-weight:700;}
+.concept {padding:16px 20px;margin:14px 0;background:#fff;border-left:4px solid #ea002c;border-radius:0 12px 12px 0;box-shadow:0 2px 10px rgba(26,26,26,.05);}
+.work-example {padding:16px 20px;background:#fff3e8;border-left:4px solid #f47725;border-radius:0 12px 12px 0;color:#1a1a1a;}
+.work-example small {color:#b35008;font-weight:700;letter-spacing:1px;}
+.source-note {color:#6b6560;font-size:13px;}
+.concept blockquote {border-left:2px solid #f47725;padding-left:14px;color:#4a4440;}
+.score-track {height:12px;border-radius:8px;background:#f0e9e4;overflow:hidden;margin:12px 0 20px;}
+.score-fill {height:100%;background:linear-gradient(90deg,#ea002c,#f47725);}
 .answer-badge {display:inline-block;padding:4px 10px;border-radius:6px;font-size:13px;font-weight:700;background:#e6f2ec;color:#185641;}
-.answer-badge.review {background:#fbe8ed;color:#922b43;}
+.answer-badge.review {background:#fdecec;color:#a3001f;}
 .prose {line-height:1.8;}
-ul.options, .options, [role="listbox"] {background:#ffffff!important;border:1px solid #c4d1e3!important;box-shadow:0 10px 28px rgba(23,43,69,.18)!important;}
+ul.options, .options, [role="listbox"] {background:#ffffff!important;border:1px solid #e8ddd4!important;box-shadow:0 10px 28px rgba(26,26,26,.16)!important;}
 ul.options li, [role="option"] {background:#ffffff;}
-ul.options li:hover, [role="option"]:hover {background:#f4f7fb;}
-button:focus-visible {outline:3px solid #265fc4!important;outline-offset:3px;}
+ul.options li:hover, [role="option"]:hover {background:#fff3e8;}
+button:focus-visible {outline:3px solid #ea002c!important;outline-offset:3px;}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
-@media(max-width:640px){#masthead{padding:20px;}#masthead h1{font-size:28px;}}
+@media(max-width:640px){#masthead{padding:22px;}#masthead h1{font-size:26px;}}
 """
 
 def safe(value):
@@ -97,12 +104,12 @@ def ask_run(source, question, level, mode, consent, role="공통"):
 def build_app():
     examples = {case["id"]: case for case in load_examples()}
     with gr.Blocks(title="AX 첫걸음 | 신입사원 교육 복습") as demo:
-        gr.HTML('<header id="masthead"><small>NEW JOINER LEARNING LAB · 가상 도입 시제품</small><h1>오늘의 배움, 내 말로 이해하기.</h1><p>AX 첫걸음 — SK AX 신입사원 교육을 가정한 개인 학습 프로젝트</p></header>')
-        gr.HTML('<nav class="learning-path" aria-label="학습 순서"><strong>01 자료 선택</strong><span aria-hidden="true">→</span><strong>02 개념과 업무 연결</strong><span aria-hidden="true">→</span><strong>03 문제로 확인</strong></nav>')
+        gr.HTML('<header id="masthead"><small>SK AX 신입사원 온보딩 · 가상 학습 시제품(비공식)</small><h1>AX 첫걸음 — 오늘의 배움, 내 일로 만들기.</h1><p>적극적으로 배우고, 질문하고, 교류하는 신입의 첫걸음 — 소프트랜딩 교육 복습부터 패기 있게 시작해요. 본 화면은 개인 학습용이며 SK AX의 공식 서비스·내부 교육자료가 아닙니다.</p></header>')
+        gr.HTML('<nav class="learning-path" aria-label="학습 순서"><strong><em>01</em>소프트랜딩 · 오늘의 자료</strong><span aria-hidden="true">→</span><strong><em>02</em>직무에 연결</strong><span aria-hidden="true">→</span><strong><em>03</em>복습으로 확인</strong></nav>')
         state = gr.State(None)
         with gr.Row():
             with gr.Column(scale=5):
-                gr.Markdown("## 1. 교육자료 준비\n공개·가상 자료를 사용해 주세요. AI 생성 모드는 입력 자료를 외부 API로 전송합니다.")
+                gr.Markdown("## STEP 01 · 오늘의 교육자료\n입문교육에서 받은 자료를 붙여 넣는 상황을 가정합니다. 공개·가상 자료만 사용해 주세요 — AI 생성 모드는 입력 자료를 외부 API로 전송합니다.")
                 source = gr.Textbox(label="오늘의 교육자료", value=SAMPLE, lines=14, max_length=12000)
                 example = gr.Dropdown(choices=[("API·LLM 기본 · 무료 데모", "default")] + [(f"{c['title']} · 가상 자료", key) for key, c in examples.items()], value="default", label="연습할 교육 주제")
                 sample = gr.Button("선택한 예제 불러오기")
@@ -116,7 +123,7 @@ def build_app():
                 submit = gr.Button("복습 자료 만들기", variant="primary")
                 status = gr.Textbox(label="진행 안내", interactive=False)
             with gr.Column(scale=6):
-                gr.Markdown("## 2. 이해하고 확인하기")
+                gr.Markdown("## STEP 02·03 · 이해하고, 확인하기")
                 lesson = gr.HTML("<p>아직 만든 복습 자료가 없어요. 왼쪽 아래의 <strong>복습 자료 만들기</strong> 버튼을 누르면 개념 설명과 문제가 여기에 채워집니다.</p>")
                 gr.Markdown("### 복습 문제\n세 문제를 모두 선택하면 정답과 근거를 확인할 수 있습니다.")
                 radios = [gr.Radio(choices=[], label=f"문제 {i+1}", visible=False) for i in range(3)]
@@ -129,7 +136,7 @@ def build_app():
                     example_unanswerable = gr.Button("예시: 답할 수 없는 질문", size="sm")
                 ask_button = gr.Button("자료에서 답 찾기")
                 answer_html = gr.HTML()
-        gr.Markdown("독립 학습 시제품 · SK AX의 공식 서비스가 아닙니다. 직군은 학습용 가상 분류이며 실제 조직·부서·내규를 나타내지 않습니다. 원문 인용의 존재를 검사하지만 설명과 정답의 의미적 정확성까지 보장하지는 않습니다.")
+        gr.Markdown("독립 학습 시제품 · SK AX의 공식 서비스가 아니며, 공식 로고·전용 서체는 사용권 미확인으로 사용하지 않았습니다(색상은 공개 CI 참고값). 직군은 학습용 가상 분류이며 실제 조직·부서·내규를 나타내지 않습니다. 원문 인용의 존재를 검사하지만 설명과 정답의 의미적 정확성까지 보장하지는 않습니다.")
         outputs = [state, lesson, status, *radios, feedback, grade_button]
         controls = [source, level, mode, consent, role, example, sample, submit, grade_button]
         generation = submit.click(lambda: [gr.update(interactive=False) for _ in controls], outputs=controls, queue=False, api_name=False)
@@ -158,4 +165,4 @@ def build_app():
     return demo
 
 if __name__ == "__main__":
-    build_app().queue(default_concurrency_limit=1, max_size=16).launch(**server_settings(), share=False, css=CSS, theme=gr.themes.Soft(primary_hue="rose", neutral_hue="slate", font=["Arial", "sans-serif"]))
+    build_app().queue(default_concurrency_limit=1, max_size=16).launch(**server_settings(), share=False, css=CSS, theme=gr.themes.Soft(primary_hue="red", neutral_hue="stone", font=["Arial", "sans-serif"]))
