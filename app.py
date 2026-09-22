@@ -193,6 +193,54 @@ def logo_html():
                 '" alt="SK AX 로고">')
     return ""  # 로고 파일이 없으면(브랜치 전환 등) 옆의 워드마크만 표시
 
+TUTORIAL_HTML = """
+<div class='prose'>
+<h2>🧭 처음 오셨나요? 3분 사용법</h2>
+<p>이 도구는 <strong>오늘 교육에서 받은 자료를 내 것으로 만드는 복습 도우미</strong>입니다.
+자료를 붙여 넣으면 쉬운 설명·직무 연결·복습 문제 3개를 만들어 주고, 마지막에 멘토에게 공유할 확인 리포트까지 뽑아 줍니다.
+핵심 원칙은 하나 — <strong>자료 원문에 없는 설명과 정답은 화면에 오지 못합니다.</strong></p>
+
+<section class='concept'><h3>STEP 1 · 자료 고르기</h3>
+<p>'오늘의 복습' 탭에서 <strong>연습할 교육 주제</strong>를 고르고 <strong>선택한 예제 불러오기</strong>를 누르세요.
+처음이라면 기본 예제(API·LLM 기본 · 무료 데모)를 그대로 쓰면 됩니다. 직접 자료를 붙여 넣어도 됩니다(공개·가상 자료만!).</p></section>
+
+<section class='concept'><h3>STEP 2 · 내 상황 맞추기</h3>
+<p><strong>학습용 가상 직군</strong>(어떤 관점으로 설명받을지)과 <strong>나의 학습 단계</strong>(입문/기초/실무 연결)를 고르세요.
+직군은 학습용 분류일 뿐 실제 부서 배치가 아니에요.</p></section>
+
+<section class='concept'><h3>STEP 3 · 복습 자료 만들기</h3>
+<p><strong>복습 자료 만들기</strong> 버튼을 누르면 오른쪽에 개념 설명과 문제 3개가 나타납니다.
+각 설명 아래 <strong>'교육자료에서 근거 확인'</strong>을 열면 이 설명이 원문 어느 문장에서 왔는지 직접 볼 수 있어요.</p></section>
+
+<section class='concept'><h3>STEP 4 · 문제 풀고 채점</h3>
+<p>세 문제를 모두 고르고 <strong>정답과 해설 확인</strong>. 틀려도 괜찮습니다 — 해설과 원문 근거가 바로 아래 나옵니다.</p></section>
+
+<section class='concept'><h3>STEP 5 · 한 줄 요약으로 마무리</h3>
+<p>채점이 끝나면 <strong>'내 말로 한 줄 요약'</strong> 칸이 열립니다. 오늘 배운 걸 한 문장으로 적어 보세요 —
+설명할 수 있어야 진짜 이해입니다. 그리고 <strong>복습 확인 리포트</strong>를 만들어 복사한 뒤 멘토나 교육 담당자에게 공유하면 끝!</p></section>
+
+<section class='work-example'><small>모드 안내</small><h3>샘플 데모 vs AI 생성</h3>
+<p><strong>샘플 데모</strong>: 기본 예제 전용, 미리 준비된 고정 결과, 무료.
+<strong>AI 생성</strong>: 어떤 자료든 실시간 생성 — 자료가 외부 AI(OpenAI)로 전송되므로 동의가 필요하고 비용이 발생합니다.
+이 공개 데모 서버는 비용 문제로 AI 생성이 잠겨 있습니다.</p></section>
+
+<h3>자주 묻는 질문</h3>
+<details><summary>왜 "답변 유보"가 떠요? 고장인가요?</summary>
+<p>고장이 아니라 설계입니다. 이 도구는 오픈북 시험처럼 <strong>자료 안에서만</strong> 답을 찾습니다.
+자료에 근거가 없으면 그럴듯하게 지어내는 대신 "모른다"고 말해요 — AI의 환각(그럴듯한 거짓말)을 막는 안전장치입니다.</p></details>
+<details><summary>내가 붙여넣은 자료는 어디로 가나요?</summary>
+<p>샘플 데모 모드에서는 어디로도 전송되지 않습니다. AI 생성 모드에서만, 동의 체크 후 OpenAI API로 전송됩니다.
+서버에 저장하지 않습니다. 회사 기밀·개인정보는 어떤 모드에서도 넣지 마세요.</p></details>
+<details><summary>점수나 리포트가 저장되나요?</summary>
+<p>아니요. 모든 결과는 화면에만 있고 새로고침하면 사라집니다. 남기고 싶으면 복습 확인 리포트를 복사해 두세요.</p></details>
+<details><summary>문제가 이상해요 (정답이 두 개 같아요)</summary>
+<p>AI가 만든 문제는 완벽하지 않습니다. 복습 확인 리포트의 <strong>'검수 요청'</strong> 칸에 문항 번호와 이유를 적어
+담당자·멘토에게 함께 보내 주세요. 그게 이 도구를 함께 좋게 만드는 방법입니다.</p></details>
+<details><summary>이 서비스는 SK AX 공식인가요?</summary>
+<p>아닙니다. SKALA 교육생이 학습 목적으로 만든 <strong>교육용 가상 데모 버전</strong>이며, 로고·상표는 교육 목적 표시로만 사용했습니다.</p></details>
+</div>
+"""
+
 def build_app():
     examples = {case["id"]: case for case in load_examples()}
     with gr.Blocks(title="AX 첫걸음 | 신입사원 교육 복습") as demo:
@@ -209,40 +257,44 @@ def build_app():
                 '<div class="j-step"><em>STEP 02</em><span>직무에 연결해 이해</span></div><i class="j-link" aria-hidden="true"></i>'
                 '<div class="j-step"><em>STEP 03</em><span>복습 문제로 확인</span></div></nav>')
         state = gr.State(None)
-        with gr.Row():
-            with gr.Column(scale=5):
-                gr.Markdown("## STEP 01 · 오늘의 교육자료\n입문교육에서 받은 자료를 붙여 넣는 상황을 가정합니다. 공개·가상 자료만 사용해 주세요 — AI 생성 모드는 입력 자료를 외부 API로 전송합니다.")
-                source = gr.Textbox(label="오늘의 교육자료", value=SAMPLE, lines=14, max_length=12000)
-                example = gr.Dropdown(choices=[("API·LLM 기본 · 무료 데모", "default")] + [(f"{c['title']} · 가상 자료", key) for key, c in examples.items()], value="default", label="연습할 교육 주제")
-                sample = gr.Button("선택한 예제 불러오기")
-                example_note = gr.Markdown("기본 예제 · 직접 작성한 가상 교육자료(synthetic). 실제 사내 교육자료가 아닙니다.")
-                role = gr.Dropdown(choices=list(ROLE_GUIDES), value="공통", label="학습용 가상 직군")
-                role_note = gr.Markdown(ROLE_GUIDES["공통"])
-                level = gr.Radio(LEVEL_CHOICES, value="비전공자", label="나의 학습 단계")
-                mode = gr.Radio(["샘플 데모", "AI 생성"], value="샘플 데모", label="실행 모드")
-                gr.Markdown("샘플 데모는 기본 자료의 고정 결과이며 직군 맞춤을 제공하지 않습니다. 다른 주제·직군은 AI 생성으로 확인하세요. AI 생성은 자료당 모델을 2회 호출하며 비용이 발생할 수 있습니다.")
-                consent = gr.Checkbox(label="외부 전송이 가능한 자료이며 AI API 전송에 동의합니다.", value=False)
-                submit = gr.Button("복습 자료 만들기", variant="primary")
-                status = gr.Textbox(label="진행 안내", interactive=False)
-            with gr.Column(scale=6):
-                gr.Markdown("## STEP 02·03 · 이해하고, 확인하기")
-                lesson = gr.HTML("<p>아직 만든 복습 자료가 없어요. 왼쪽 아래의 <strong>복습 자료 만들기</strong> 버튼을 누르면 개념 설명과 문제가 여기에 채워집니다.</p>")
-                gr.Markdown("### 복습 문제\n세 문제를 모두 선택하면 정답과 근거를 확인할 수 있습니다.")
-                radios = [gr.Radio(choices=[], label=f"문제 {i+1}", visible=False) for i in range(3)]
-                grade_button = gr.Button("정답과 해설 확인", visible=False)
-                feedback = gr.HTML()
-                summary_box = gr.Textbox(label="내 말로 한 줄 요약", max_length=200, visible=False,
-                                         placeholder="오늘 배운 걸 한 문장으로 — 설명할 수 있어야 진짜 이해입니다")
-                report_button = gr.Button("복습 확인 리포트 만들기", visible=False)
-                report_output = gr.Textbox(label="복사해서 멘토·교육 담당자에게 공유하세요", lines=13,
-                                           visible=False, buttons=["copy"], interactive=False)
-                gr.Markdown("### 자료에 질문하기\n답은 입력 자료 안에서만 찾습니다. 근거가 없으면 지어내지 않고 유보합니다. 샘플 데모는 예시 질문 2개만 답하며, 자유 질문은 AI 생성 모드(외부 전송 동의 필요, 질문당 모델 1회 호출)에서 사용하세요.")
-                question = gr.Textbox(label="질문", max_length=300, placeholder="예: 환각은 무엇인가요?")
+        with gr.Tabs():
+            with gr.Tab('📚 오늘의 복습'):
                 with gr.Row():
-                    example_answerable = gr.Button("예시: 답할 수 있는 질문", size="sm")
-                    example_unanswerable = gr.Button("예시: 답할 수 없는 질문", size="sm")
-                ask_button = gr.Button("자료에서 답 찾기")
-                answer_html = gr.HTML()
+                    with gr.Column(scale=5):
+                        gr.Markdown("## STEP 01 · 오늘의 교육자료\n입문교육에서 받은 자료를 붙여 넣는 상황을 가정합니다. 공개·가상 자료만 사용해 주세요 — AI 생성 모드는 입력 자료를 외부 API로 전송합니다.")
+                        source = gr.Textbox(label="오늘의 교육자료", value=SAMPLE, lines=14, max_length=12000)
+                        example = gr.Dropdown(choices=[("API·LLM 기본 · 무료 데모", "default")] + [(f"{c['title']} · 가상 자료", key) for key, c in examples.items()], value="default", label="연습할 교육 주제")
+                        sample = gr.Button("선택한 예제 불러오기")
+                        example_note = gr.Markdown("기본 예제 · 직접 작성한 가상 교육자료(synthetic). 실제 사내 교육자료가 아닙니다.")
+                        role = gr.Dropdown(choices=list(ROLE_GUIDES), value="공통", label="학습용 가상 직군")
+                        role_note = gr.Markdown(ROLE_GUIDES["공통"])
+                        level = gr.Radio(LEVEL_CHOICES, value="비전공자", label="나의 학습 단계")
+                        mode = gr.Radio(["샘플 데모", "AI 생성"], value="샘플 데모", label="실행 모드")
+                        gr.Markdown("샘플 데모는 기본 자료의 고정 결과이며 직군 맞춤을 제공하지 않습니다. 다른 주제·직군은 AI 생성으로 확인하세요. AI 생성은 자료당 모델을 2회 호출하며 비용이 발생할 수 있습니다.")
+                        consent = gr.Checkbox(label="외부 전송이 가능한 자료이며 AI API 전송에 동의합니다.", value=False)
+                        submit = gr.Button("복습 자료 만들기", variant="primary")
+                        status = gr.Textbox(label="진행 안내", interactive=False)
+                    with gr.Column(scale=6):
+                        gr.Markdown("## STEP 02·03 · 이해하고, 확인하기")
+                        lesson = gr.HTML("<p>아직 만든 복습 자료가 없어요. 왼쪽 아래의 <strong>복습 자료 만들기</strong> 버튼을 누르면 개념 설명과 문제가 여기에 채워집니다.</p>")
+                        gr.Markdown("### 복습 문제\n세 문제를 모두 선택하면 정답과 근거를 확인할 수 있습니다.")
+                        radios = [gr.Radio(choices=[], label=f"문제 {i+1}", visible=False) for i in range(3)]
+                        grade_button = gr.Button("정답과 해설 확인", visible=False)
+                        feedback = gr.HTML()
+                        summary_box = gr.Textbox(label="내 말로 한 줄 요약", max_length=200, visible=False,
+                                                 placeholder="오늘 배운 걸 한 문장으로 — 설명할 수 있어야 진짜 이해입니다")
+                        report_button = gr.Button("복습 확인 리포트 만들기", visible=False)
+                        report_output = gr.Textbox(label="복사해서 멘토·교육 담당자에게 공유하세요", lines=13,
+                                                   visible=False, buttons=["copy"], interactive=False)
+                        gr.Markdown("### 자료에 질문하기\n답은 입력 자료 안에서만 찾습니다. 근거가 없으면 지어내지 않고 유보합니다. 샘플 데모는 예시 질문 2개만 답하며, 자유 질문은 AI 생성 모드(외부 전송 동의 필요, 질문당 모델 1회 호출)에서 사용하세요.")
+                        question = gr.Textbox(label="질문", max_length=300, placeholder="예: 환각은 무엇인가요?")
+                        with gr.Row():
+                            example_answerable = gr.Button("예시: 답할 수 있는 질문", size="sm")
+                            example_unanswerable = gr.Button("예시: 답할 수 없는 질문", size="sm")
+                        ask_button = gr.Button("자료에서 답 찾기")
+                        answer_html = gr.HTML()
+            with gr.Tab('🧭 처음이라면 · 사용법'):
+                gr.HTML(TUTORIAL_HTML)
         gr.Markdown("본 페이지는 SKALA 교육생이 제작한 **교육용 가상 데모 버전**으로, SK AX의 공식 서비스가 아닙니다. 로고·상표는 SK㈜ AX의 자산이며 교육 목적 표시로만 사용했습니다. 직군은 학습용 가상 분류이며 실제 조직·부서·내규를 나타내지 않습니다. 원문 인용의 존재를 검사하지만 설명과 정답의 의미적 정확성까지 보장하지는 않습니다.")
         outputs = [state, lesson, status, *radios, feedback, grade_button]
         controls = [source, level, mode, consent, role, example, sample, submit, grade_button]
