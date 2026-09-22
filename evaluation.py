@@ -118,12 +118,14 @@ def main():
     parser.add_argument('--live', action='store_true', help='Send synthetic cases to paid OpenAI API')
     parser.add_argument('--max-cases', type=int, default=4, help='Live case cap: 1 to 12; default 4')
     parser.add_argument('--case-ids', nargs='+', help='Explicit case IDs, in evaluation order; must fit max-cases')
+    parser.add_argument('--cases-file', type=Path, default=CASES_PATH,
+                        help='Case dataset path; e.g. data/holdout_cases.json. Never mix dev and holdout in one file')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     if not 1 <= args.max_cases <= 12:
         parser.error('--max-cases must be 1..12')
     try:
-        cases = select_cases(load_cases(), args.case_ids, args.max_cases, args.live)
+        cases = select_cases(load_cases(args.cases_file), args.case_ids, args.max_cases, args.live)
     except ValueError as error:
         parser.error(str(error))
     if args.live:
@@ -131,6 +133,7 @@ def main():
         load_dotenv(Path(__file__).parent / '.env')
         load_dotenv(Path(__file__).parent.parent / '.env')
     report = run(cases, live=args.live)
+    report['cases_file'] = str(args.cases_file)
     text = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
