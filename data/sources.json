@@ -238,5 +238,26 @@
    "SK㈜ AX의 프로그램이 아니므로 SK AX 규정·성과로 표현하지 않는다."
   ],
   "redistribution_license": "unverified"
+ },
+ {
+  "id": "sk_group_hero",
+  "owner": "SK Careers",
+  "title": "SK그룹 인재상 (패기·SUPEX·VWBE)",
+  "url": "https://www.skcareers.com/Hero",
+  "accessed_at": "2026-09-22",
+  "publication_date": null,
+  "evidence_type": "official_public",
+  "usage": "reference_only",
+  "summary": "SK그룹 공개 인재상 페이지. 자발적·의욕적으로 도전하는 '패기', 최고 수준을 뜻하는 SUPEX, 자발적·의욕적 두뇌활용 VWBE, 기존의 틀을 깨는 발상의 전환(과감한 실행)이 명시되어 있습니다.",
+  "claims": [
+   "SK그룹은 자발적이고 의욕적으로 도전하는 패기 있는 인재를 지향한다.",
+   "SUPEX는 인간의 능력으로 도달할 수 있는 최고 수준(Super Excellent)을 뜻한다.",
+   "VWBE는 자발적(Voluntarily)·의욕적(Willingly) 두뇌활용(Brain Engagement)이다."
+  ],
+  "limitations": [
+   "그룹 공통 인재상이며 SK AX의 개별 평가 기준이 아니다.",
+   "화면에서는 학습 동기부여 표현으로만 차용하고 공식 평가·인사 기준처럼 표현하지 않는다."
+  ],
+  "redistribution_license": "unverified"
  }
 ]

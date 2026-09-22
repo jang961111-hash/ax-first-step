@@ -40,6 +40,36 @@ CSS = """
 .stat span {font-size:12.5px;color:#6b5a52;line-height:1.4;}
 .runway {position:absolute;left:44px;right:44px;bottom:26px;height:5px;border-radius:99px;background:linear-gradient(90deg,#ea002c 0%,#f47725 55%,#ffd9c9 100%);opacity:.85;}
 .runway i {position:absolute;left:17%;top:50%;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:50%;background:#fff;border:4px solid #ea002c;box-shadow:0 0 0 5px #ffffff88;}
+.hero-values {display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;}
+.hero-values span {font-size:11.5px;color:#8f2f12;background:rgba(255,255,255,.8);border:1px solid #ffd9c9;border-radius:999px;padding:4px 11px;}
+.hero-values b {color:#ea002c;margin-right:4px;}
+#scenarios {margin:18px 4px 0;}
+#scenarios .sc-head small {font-weight:800;font-size:11.5px;letter-spacing:2px;color:#c05f13;text-transform:uppercase;}
+#scenarios .sc-head h3 {margin:4px 0 0;font-size:19px;font-weight:800;letter-spacing:-.5px;color:#2b2320;}
+.sc-stage {position:relative;min-height:160px;margin-top:10px;}
+.sc-slide {position:absolute;inset:0;opacity:0;background:#fff;border:1px solid #ffe0d2;border-radius:16px;padding:16px 20px;box-shadow:0 6px 18px rgba(43,35,32,.05);animation:scSlide 32s infinite;}
+.sc-slide:nth-child(1){animation-delay:0s} .sc-slide:nth-child(2){animation-delay:8s}
+.sc-slide:nth-child(3){animation-delay:16s} .sc-slide:nth-child(4){animation-delay:24s}
+.sc-persona {display:flex;gap:12px;align-items:flex-start;}
+.sc-avatar {font-size:26px;flex:none;}
+.sc-persona strong {font-size:14.5px;color:#2b2320;}
+.sc-persona strong em {font-style:normal;font-size:11px;font-weight:800;color:#ea002c;background:#ffe3e8;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:1px;}
+.sc-persona p {margin:3px 0 0;font-size:13px;color:#6b5a52;}
+.sc-flow {display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;}
+.sc-flow i {font-style:normal;color:#f47725;font-weight:800;}
+.sc-step {opacity:0;background:#fff1ec;border:1px solid #ffd9c9;color:#8f2f12;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:999px;animation:scChip 32s infinite;}
+.sc-step.sc-value {background:#ea002c;border-color:#ea002c;color:#fff;}
+.sc-slide:nth-child(1) .sc-step:nth-of-type(1){animation-delay:.5s} .sc-slide:nth-child(1) .sc-step:nth-of-type(2){animation-delay:1.1s} .sc-slide:nth-child(1) .sc-step:nth-of-type(3){animation-delay:1.7s} .sc-slide:nth-child(1) .sc-step:nth-of-type(4){animation-delay:2.3s} .sc-slide:nth-child(1) .sc-step:nth-of-type(5){animation-delay:3.1s}
+.sc-slide:nth-child(2) .sc-step:nth-of-type(1){animation-delay:8.5s} .sc-slide:nth-child(2) .sc-step:nth-of-type(2){animation-delay:9.1s} .sc-slide:nth-child(2) .sc-step:nth-of-type(3){animation-delay:9.7s} .sc-slide:nth-child(2) .sc-step:nth-of-type(4){animation-delay:10.3s} .sc-slide:nth-child(2) .sc-step:nth-of-type(5){animation-delay:11.1s}
+.sc-slide:nth-child(3) .sc-step:nth-of-type(1){animation-delay:16.5s} .sc-slide:nth-child(3) .sc-step:nth-of-type(2){animation-delay:17.1s} .sc-slide:nth-child(3) .sc-step:nth-of-type(3){animation-delay:17.7s} .sc-slide:nth-child(3) .sc-step:nth-of-type(4){animation-delay:18.3s} .sc-slide:nth-child(3) .sc-step:nth-of-type(5){animation-delay:19.1s}
+.sc-slide:nth-child(4) .sc-step:nth-of-type(1){animation-delay:24.5s} .sc-slide:nth-child(4) .sc-step:nth-of-type(2){animation-delay:25.1s} .sc-slide:nth-child(4) .sc-step:nth-of-type(3){animation-delay:25.7s} .sc-slide:nth-child(4) .sc-step:nth-of-type(4){animation-delay:26.3s} .sc-slide:nth-child(4) .sc-step:nth-of-type(5){animation-delay:27.1s}
+@keyframes scSlide {0%{opacity:0;transform:translateY(8px);} 1.5%,22%{opacity:1;transform:none;} 25%,100%{opacity:0;transform:translateY(-6px);}}
+@keyframes scChip {0%{opacity:0;transform:translateY(6px);} 2%,21.5%{opacity:1;transform:none;} 24%,100%{opacity:0;}}
+@media(prefers-reduced-motion:reduce){
+  .sc-stage{min-height:0;}
+  .sc-slide{position:static;opacity:1!important;margin-bottom:10px;}
+  .sc-step{opacity:1!important;}
+}
 .journey {display:flex;align-items:stretch;gap:0;padding:20px 4px 8px;overflow-x:auto;}
 .journey .j-step {flex:1;display:flex;flex-direction:column;gap:5px;padding:12px 16px;background:#fff;border-radius:14px;box-shadow:0 3px 12px rgba(43,35,32,.06);min-width:150px;}
 .journey .j-step em {font-style:normal;font-weight:800;color:#f47725;font-size:12px;letter-spacing:2px;}
@@ -79,6 +109,7 @@ button:focus-visible {outline:3px solid #ea002c!important;outline-offset:3px;}
   #hero {padding:22px 16px 40px;}
   .hero-copy .pill {font-size:11px;padding:6px 12px;}
   .runway {left:16px;right:16px;}
+  .sc-stage {min-height:250px;}
   .journey {flex-direction:column;gap:8px;overflow:visible;padding:16px 2px 6px;}
   .journey .j-step {min-width:0;}
   .journey .j-link {width:3px;height:16px;flex:none;margin:0 0 0 24px;align-self:flex-start;}
@@ -193,6 +224,30 @@ def logo_html():
                 '" alt="SK AX 로고">')
     return ""  # 로고 파일이 없으면(브랜치 전환 등) 옆의 워드마크만 표시
 
+SCENARIOS_HTML = """
+<section id="scenarios" aria-label="상황별 사용 시나리오">
+<div class="sc-head"><small>이렇게 쓰여요 · 가상 인물 시나리오</small><h3>패기 있게, 스스로 배우는 사람들</h3></div>
+<div class="sc-stage">
+<article class="sc-slide">
+<div class="sc-persona"><span class="sc-avatar">🌱</span><div><strong>개발 신입 새싹님 <em>입문 단계</em></strong><p>"오전 API 교육… 용어부터 막혔어요. 점심시간에 10분만, 스스로 복습할래요."</p></div></div>
+<div class="sc-flow"><span class="sc-step">교육자료 붙여넣기</span><i>→</i><span class="sc-step">쉬운 설명 + 원문 근거</span><i>→</i><span class="sc-step">퀴즈 3문제</span><i>→</i><span class="sc-step">한 줄 요약 → 멘토 공유</span><i>=</i><span class="sc-step sc-value">패기 · 자발적 도전</span></div>
+</article>
+<article class="sc-slide">
+<div class="sc-persona"><span class="sc-avatar">☁️</span><div><strong>클라우드운영 신입 구름님 <em>실무 연결</em></strong><p>"장애 대응 자료, 아는 걸로 끝내지 않고 내 업무 판단 기준까지 가볼래요."</p></div></div>
+<div class="sc-flow"><span class="sc-step">직군을 클라우드운영으로</span><i>→</i><span class="sc-step">업무 판단 관점 설명</span><i>→</i><span class="sc-step">퀴즈로 확인</span><i>→</i><span class="sc-step">헷갈린 문항 검수 요청</span><i>=</i><span class="sc-step sc-value">SUPEX · 더 높은 기준</span></div>
+</article>
+<article class="sc-slide">
+<div class="sc-persona"><span class="sc-avatar">🔎</span><div><strong>데이터AI 신입 다온님 <em>기초 단계</em></strong><p>"AI가 그럴듯하게 지어내면 어떡하죠? 그냥 믿지 않고 직접 따져 물을래요."</p></div></div>
+<div class="sc-flow"><span class="sc-step">자료에 질문하기</span><i>→</i><span class="sc-step">근거 있으면 답변</span><i>→</i><span class="sc-step">근거 없으면 답변 유보</span><i>→</i><span class="sc-step">원문 근거 직접 확인</span><i>=</i><span class="sc-step sc-value">발상의 전환 · 따져 묻기</span></div>
+</article>
+<article class="sc-slide">
+<div class="sc-persona"><span class="sc-avatar">🧑‍🏫</span><div><strong>교육 담당 박대리님 <em>운영 관점</em></strong><p>"신입 30명이 오늘 복습을 했는지, 문제 품질은 괜찮은지 함께 챙깁니다."</p></div></div>
+<div class="sc-flow"><span class="sc-step">신입이 리포트 공유</span><i>→</i><span class="sc-step">점수·한 줄 요약 확인</span><i>→</i><span class="sc-step">검수 포인트로 점검</span><i>→</i><span class="sc-step">피드백 회신</span><i>=</i><span class="sc-step sc-value">팀웍 · 함께 성장</span></div>
+</article>
+</div>
+</section>
+"""
+
 TUTORIAL_HTML = """
 <div class='prose'>
 <h2>🧭 처음 오셨나요? 3분 사용법</h2>
@@ -247,11 +302,12 @@ def build_app():
         gr.HTML('<div id="topbar">' + logo_html() + '<span class="wordmark">AX <b>첫걸음</b></span><span class="tag">SKALA 교육생 제작 · 교육용 가상 데모</span></div>'
                 '<header id="hero"><div class="hero-copy"><span class="pill">SK AX 신입사원 온보딩 리허설</span>'
                 '<h1>오늘 배운 게,<br>진짜 내 일이 되도록.<small>소프트랜딩 교육 복습 대시보드</small></h1>'
-                '<p>입문교육에서 받은 자료를 붙여 넣으면 — 쉬운 설명, 직무 연결, 근거 있는 복습 문제까지. 적극적으로 배우고, 질문하고, 확인하세요. 본 화면은 SKALA 교육생이 학습 목적으로 만든 교육용 가상 데모 버전이며, SK AX의 공식 서비스·내부 교육자료가 아닙니다.</p></div>'
+                '<p>입문교육에서 받은 자료를 붙여 넣으면 — 쉬운 설명, 직무 연결, 근거 있는 복습 문제까지. 적극적으로 배우고, 질문하고, 확인하세요. 본 화면은 SKALA 교육생이 학습 목적으로 만든 교육용 가상 데모 버전이며, SK AX의 공식 서비스·내부 교육자료가 아닙니다.</p><div class="hero-values"><span><b>패기</b> 자발적·의욕적 도전</span><span><b>SUPEX</b> 최고 수준을 향해</span><span><b>VWBE</b> 스스로 두뇌 풀가동</span></div></div>'
                 '<div class="hero-stats"><div class="stat"><em>4 직군</em><span>개발·클라우드운영·데이터AI·PM컨설팅 학습 관점</span></div>'
                 '<div class="stat"><em>3 단계</em><span>입문 → 기초 → 실무 연결, 내 수준에 맞춰</span></div>'
                 '<div class="stat"><em>근거 ON</em><span>원문에 없는 설명·정답은 화면에 오지 못해요</span></div></div>'
                 '<div class="runway"><i></i></div></header>')
+        gr.HTML(SCENARIOS_HTML)
         gr.HTML('<nav class="journey" aria-label="학습 순서">'
                 '<div class="j-step active"><em>STEP 01</em><span>소프트랜딩 · 오늘의 자료</span></div><i class="j-link" aria-hidden="true"></i>'
                 '<div class="j-step"><em>STEP 02</em><span>직무에 연결해 이해</span></div><i class="j-link" aria-hidden="true"></i>'
