@@ -5,7 +5,7 @@ from pathlib import Path
 import gradio as gr
 from dotenv import load_dotenv
 
-from core import DEMO_ANSWERABLE_QUESTION, DEMO_UNANSWERABLE_QUESTION, SAMPLE, ask, generate, grade
+from core import DEMO_ANSWERABLE_QUESTION, DEMO_UNANSWERABLE_QUESTION, SAMPLE, ask, build_report, generate, grade
 from profiles import LEVEL_CHOICES, ROLE_GUIDES, load_examples
 
 ROOT = Path(__file__).resolve().parent
@@ -82,12 +82,27 @@ def server_settings():
         raise ValueError("외부 접속에서 AI 생성을 사용하려면 AX_APP_USER와 AX_APP_PASSWORD를 설정해 주세요.")
     return {"server_name": host, "server_port": int(os.getenv("PORT", "7860")), "auth": (username, password) if username else None}
 
+def cost_badge(result):
+    meta = result.get("metadata", {}) or {}
+    if result.get("mode") != "AI 생성":
+        return "고정 데모 · API 비용 0"
+    usage = meta.get("token_usage") or {}
+    tokens = sum(v.get("total_tokens", 0) for v in usage.values()) if isinstance(usage, dict) else 0
+    return f"{meta.get('elapsed_seconds', '?')}초 · {tokens:,} 토큰"
+
+REVIEW_GUIDE = ("<details class='source-note'><summary>🔍 교육 담당자 검수 포인트</summary><ul>"
+    "<li>정답이 하나뿐인가 — 다른 선택지도 맞게 읽히면 검수 요청 대상</li>"
+    "<li>근거 문장이 설명·정답을 실제로 뒷받침하는가 — 인용이 존재한다는 것과 내용이 맞다는 것은 다릅니다</li>"
+    "<li>설명 난이도가 선택한 학습 단계에 맞는가</li></ul>"
+    "<p>자동 검사는 형식(근거 존재·구조·선택지 중복)만 봅니다. 위 3가지는 사람 검토 항목입니다.</p></details>")
+
 def render_lesson(result):
     lesson = result["lesson"]
-    blocks = [f"<small>{safe(result['mode'])} · {safe(result['level'])} · {safe(result.get('role', '공통'))}</small>", f"<h2>{safe(lesson['title'])}</h2>", f"<p>{safe(lesson['summary'])}</p>"]
+    blocks = [f"<small>{safe(result['mode'])} · {safe(result['level'])} · {safe(result.get('role', '공통'))} · {safe(cost_badge(result))}</small>", f"<h2>{safe(lesson['title'])}</h2>", f"<p>{safe(lesson['summary'])}</p>"]
     for c in lesson["concepts"]:
         blocks.append(f"<section class='concept'><h3>{safe(c['term'])}</h3><p>{safe(c['explanation'])}</p><details><summary>교육자료에서 근거 확인</summary><blockquote>{safe(c['evidence'])}</blockquote></details></section>")
     blocks.append(f"<section class='work-example'><small>직무에 연결하기 · 가상 사례</small><h3>업무에서는 어떻게 쓰일까요?</h3><p>{safe(lesson['analogy'])}</p></section><h3>이 자료로 알 수 없는 것</h3><p>{safe(lesson['limitation'])}</p>")
+    blocks.append(REVIEW_GUIDE)
     return "".join(blocks)
 
 def run(source, level, mode, consent, role="공통"):
@@ -100,17 +115,25 @@ def run(source, level, mode, consent, role="공통"):
         return None, f"<p>{safe(message)}</p>", message, *[gr.update(value=None, choices=[], visible=False) for _ in range(3)], "", gr.update(visible=False)
 
 def check(result, *answers):
+    hidden = gr.update(visible=False)
     try:
         score = grade(result, answers)
     except ValueError as exc:
-        return f"<p>{safe(exc)}</p>"
+        return f"<p>{safe(exc)}</p>", hidden, hidden, hidden
     percentage = round(100 * score['correct'] / score['total']) if score['total'] else 0
     blocks = [f"<h2>{score['correct']} / {score['total']} 정답</h2><div class='score-track' role='progressbar' aria-label='복습 정답률' aria-valuemin='0' aria-valuemax='100' aria-valuenow='{percentage}'><div class='score-fill' style='width:{percentage}%'></div></div>"]
     for i, (q, correct) in enumerate(zip(result["quiz"]["questions"], score["checks"]), 1):
         badge = "정답" if correct else "복습 필요"
         badge_class = "answer-badge" if correct else "answer-badge review"
         blocks.append(f"<section class='concept'><span class='{badge_class}'>{badge}</span><h3>{i}. {safe(q['question'])}</h3><p>정답: {safe(q['options'][q['answer']])}</p><p>{safe(q['explanation'])}</p><details><summary>정답의 원문 근거</summary><blockquote>{safe(q['evidence'])}</blockquote></details></section>")
-    return "".join(blocks)
+    return "".join(blocks), gr.update(visible=True), gr.update(visible=True), gr.update(value="", visible=False)
+
+def make_report(result, summary, *answers):
+    """A2+A3+B1: 자기설명 한 줄 → 멘토·담당자 공유용 확인 리포트."""
+    try:
+        return gr.update(value=build_report(result, summary, answers), visible=True)
+    except ValueError as exc:
+        return gr.update(value=str(exc), visible=True)
 
 def render_answer(result):
     if result["answerable"]:
@@ -178,6 +201,11 @@ def build_app():
                 radios = [gr.Radio(choices=[], label=f"문제 {i+1}", visible=False) for i in range(3)]
                 grade_button = gr.Button("정답과 해설 확인", visible=False)
                 feedback = gr.HTML()
+                summary_box = gr.Textbox(label="내 말로 한 줄 요약", max_length=200, visible=False,
+                                         placeholder="오늘 배운 걸 한 문장으로 — 설명할 수 있어야 진짜 이해입니다")
+                report_button = gr.Button("복습 확인 리포트 만들기", visible=False)
+                report_output = gr.Textbox(label="복사해서 멘토·교육 담당자에게 공유하세요", lines=13,
+                                           visible=False, buttons=["copy"], interactive=False)
                 gr.Markdown("### 자료에 질문하기\n답은 입력 자료 안에서만 찾습니다. 근거가 없으면 지어내지 않고 유보합니다. 샘플 데모는 예시 질문 2개만 답하며, 자유 질문은 AI 생성 모드(외부 전송 동의 필요, 질문당 모델 1회 호출)에서 사용하세요.")
                 question = gr.Textbox(label="질문", max_length=300, placeholder="예: 환각은 무엇인가요?")
                 with gr.Row():
@@ -191,7 +219,8 @@ def build_app():
         generation = submit.click(lambda: [gr.update(interactive=False) for _ in controls], outputs=controls, queue=False, api_name=False)
         generation = generation.then(run, [source, level, mode, consent, role], outputs, concurrency_limit=1, api_name=False)
         generation.then(lambda: [gr.update(interactive=True) for _ in controls], outputs=controls, queue=False, api_name=False)
-        grade_button.click(check, [state, *radios], feedback, api_name=False)
+        grade_button.click(check, [state, *radios], [feedback, summary_box, report_button, report_output], api_name=False)
+        report_button.click(make_report, [state, summary_box, *radios], report_output, api_name=False)
         ask_button.click(ask_run, [source, question, level, mode, consent, role], answer_html, concurrency_limit=1, api_name=False)
         example_answerable.click(lambda: DEMO_ANSWERABLE_QUESTION, outputs=question, queue=False, api_name=False)
         example_unanswerable.click(lambda: DEMO_UNANSWERABLE_QUESTION, outputs=question, queue=False, api_name=False)
@@ -200,9 +229,10 @@ def build_app():
             notice = "자료나 설정이 바뀌어 이전 결과를 지웠습니다. \'복습 자료 만들기\'를 다시 눌러 주세요."
             return (None, f"<p>{notice}</p>", notice,
                     *[gr.update(value=None, choices=[], visible=False) for _ in range(3)],
-                    "", gr.update(visible=False), "", "")
+                    "", gr.update(visible=False), "", "",
+                    gr.update(value="", visible=False), gr.update(visible=False), gr.update(value="", visible=False))
         for component in [source, level, mode, role]:
-            component.change(reset, outputs=outputs + [answer_html, question], queue=False, api_name=False)
+            component.change(reset, outputs=outputs + [answer_html, question, summary_box, report_button, report_output], queue=False, api_name=False)
         role.change(lambda value: ROLE_GUIDES[value], inputs=role, outputs=role_note, queue=False, api_name=False)
         def select_example(key):
             if key == "default":

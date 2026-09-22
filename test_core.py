@@ -55,7 +55,7 @@ class CoreTests(unittest.TestCase):
 
     def test_callbacks(self):
         result = run(SAMPLE, "비전공자", "샘플 데모", False)
-        self.assertIn("3 / 3", check(result[0], 0, 2, 1))
+        self.assertIn("3 / 3", check(result[0], 0, 2, 1)[0])
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,43 @@
+"""복습 확인 리포트(자기설명→공유 증빙) 흐름의 offline 검증."""
+import unittest
+
+from core import SAMPLE, build_report, generate
+from app import check, make_report
+
+
+class ReportTests(unittest.TestCase):
+    def setUp(self):
+        self.result = generate(SAMPLE)
+
+    def test_report_contains_score_summary_and_disclaimer(self):
+        report = build_report(self.result, "API는 프로그램끼리의 약속이고, 환각 때문에 결과를 검증해야 한다.", [0, 2, 1])
+        for expected in ["3/3", "O O O", "내 말로 한 줄 요약", "공식 평가 기록이 아닙니다", "검수 요청", "샘플 데모"]:
+            self.assertIn(expected, report)
+
+    def test_report_requires_real_summary(self):
+        for bad in ["", "  ", "네", "가" * 201]:
+            with self.assertRaisesRegex(ValueError, "한 줄 요약"):
+                build_report(self.result, bad, [0, 2, 1])
+
+    def test_report_requires_complete_answers(self):
+        with self.assertRaises(ValueError):
+            build_report(self.result, "요약은 충분히 길게 썼습니다.", [0])
+
+    def test_check_reveals_wrapup_flow_only_on_success(self):
+        html, summary_upd, button_upd, report_upd = check(self.result, 0, 2, 1)
+        self.assertIn("3 / 3", html)
+        self.assertTrue(summary_upd["visible"] and button_upd["visible"])
+        self.assertFalse(report_upd["visible"])
+        html, summary_upd, button_upd, report_upd = check(self.result, 0)
+        self.assertIn("모두 선택", html)
+        self.assertFalse(summary_upd["visible"])
+
+    def test_make_report_guides_when_summary_missing(self):
+        update = make_report(self.result, "", 0, 2, 1)
+        self.assertIn("한 줄 요약", update["value"])
+        update = make_report(self.result, "오늘 배운 것을 스스로 설명해 봤습니다.", 0, 2, 1)
+        self.assertIn("복습 점수", update["value"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -266,6 +266,35 @@ def generate(source, level="비전공자", mode="샘플 데모", consent=False, 
         "role_personalization": mode == "AI 생성"}
     return result
 
+def build_report(result, summary, answers):
+    """복습 확인 리포트 — 신입에겐 마무리(자기설명), 담당자에겐 증빙. 저장하지 않고 텍스트로만 제공한다."""
+    score = grade(result, answers)
+    summary = (summary or "").strip()
+    if not 5 <= len(summary) <= 200:
+        raise ValueError("내 말로 한 줄 요약을 5자 이상 적어 주세요. 설명할 수 있어야 오늘 배운 게 진짜 내 것이 됩니다.")
+    meta = result.get("metadata", {}) or {}
+    if result.get("mode") == "AI 생성":
+        usage = meta.get("token_usage") or {}
+        tokens = sum(v.get("total_tokens", 0) for v in usage.values()) if isinstance(usage, dict) else 0
+        mode_line = f"AI 생성 ({meta.get('model', '')}, 총 {tokens:,} 토큰)"
+    else:
+        mode_line = "샘플 데모 (API 호출·비용 없음)"
+    marks = " ".join("O" if c else "X" for c in score["checks"])
+    return "\n".join([
+        "[AX 첫걸음] 복습 확인 리포트 — 교육용 가상 데모",
+        f"- 자료: {result['lesson']['title']}",
+        f"- 학습 관점: {result.get('role', '공통')} · {result.get('level', '')}",
+        f"- 복습 점수: {score['correct']}/{score['total']} ({marks})",
+        f"- 내 말로 한 줄 요약: {summary}",
+        f"- 완료 시각: {time.strftime('%Y-%m-%d %H:%M')}",
+        f"- 실행 모드: {mode_line}",
+        "",
+        "검수 요청 (선택): 이상하거나 애매했던 문항이 있으면 번호와 이유를 아래에 적어 함께 보내 주세요.",
+        "- ",
+        "",
+        "* SKALA 교육생 제작 가상 데모의 자가 확인용이며 공식 평가 기록이 아닙니다.",
+    ])
+
 def grade(result, answers):
     if not result:
         raise ValueError("먼저 복습 자료를 생성해 주세요.")
