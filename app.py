@@ -19,7 +19,11 @@ CSS = """
    공식 로고·전용 서체는 사용권 미확인으로 미사용. */
 .gradio-container {max-width:1280px!important;background:linear-gradient(175deg,#fff1ec 0%,#ffe9e0 40%,#fdf6f2 100%);color:#2b2320;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;}
 #topbar {position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:12px;padding:10px 18px;margin:-8px -8px 6px;background:rgba(255,244,238,.85);backdrop-filter:blur(10px);border-bottom:1px solid #ffd9c9;border-radius:0 0 14px 14px;}
-#topbar .wordmark {font-weight:800;font-size:17px;letter-spacing:-.5px;color:#2b2320;}
+#topbar {flex-wrap:nowrap;min-width:0;}
+#topbar .logo {height:30px;vertical-align:middle;flex:none;}
+#topbar .wordmark {font-weight:800;font-size:17px;letter-spacing:-.5px;color:#2b2320;white-space:nowrap;flex:none;}
+/* 라이트 강제 리다이렉트 전 찰나의 다크 렌더 안전망 */
+.dark .gradio-container {background:linear-gradient(175deg,#fff1ec 0%,#ffe9e0 40%,#fdf6f2 100%)!important;color:#2b2320!important;}
 #topbar .wordmark b {color:#ea002c;}
 #topbar .tag {margin-left:auto;font-size:11.5px;font-weight:700;color:#a3542f;background:#ffe3d8;padding:4px 10px;border-radius:999px;white-space:nowrap;}
 #hero {position:relative;overflow:hidden;display:flex;flex-wrap:wrap;gap:28px;align-items:center;padding:44px 44px 58px;border-radius:24px;background:radial-gradient(120% 160% at 15% 0%,#fff 0%,#fff1ec 45%,#ffe3d8 100%);box-shadow:0 14px 40px rgba(234,0,44,.07);}
@@ -58,15 +62,41 @@ ul.options li:hover, [role="option"]:hover {background:#fff1ec;}
 button:focus-visible {outline:3px solid #ea002c!important;outline-offset:3px;}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 @media(max-width:900px){
-  #hero {padding:26px 22px 44px;gap:18px;}
-  .runway {left:22px;right:22px;bottom:18px;}
-  .hero-stats {flex:1 1 100%;grid-template-columns:1fr;}
+  #hero {padding:26px 20px 44px;gap:18px;min-width:0;}
+  .hero-copy {flex:1 1 100%;min-width:0;}
+  .hero-copy p {max-width:none;}
+  .runway {left:20px;right:20px;bottom:18px;}
+  .hero-stats {flex:1 1 100%;grid-template-columns:1fr;min-width:0;}
   .stat em {font-size:18px;min-width:64px;}
   .journey .j-step {min-width:128px;padding:10px 12px;}
   #topbar {margin:-8px -4px 4px;}
 }
+@media(max-width:640px){
+  #topbar {padding:8px 12px;gap:8px;}
+  #topbar .logo {height:22px;}
+  #topbar .wordmark {font-size:14px;}
+  #topbar .tag {font-size:10px;padding:3px 8px;overflow:hidden;text-overflow:ellipsis;max-width:55%;}
+  #hero {padding:22px 16px 40px;}
+  .hero-copy .pill {font-size:11px;padding:6px 12px;}
+  .runway {left:16px;right:16px;}
+  .journey {flex-direction:column;gap:8px;overflow:visible;padding:16px 2px 6px;}
+  .journey .j-step {min-width:0;}
+  .journey .j-link {width:3px;height:16px;flex:none;margin:0 0 0 24px;align-self:flex-start;}
+}
 @media(min-width:901px){
   .hero-stats {grid-template-columns:1fr;}
+}
+"""
+
+# 폰 시스템이 다크모드여도 화면이 깨지지 않게 라이트 테마로 고정한다.
+# (커스텀 CSS가 라이트 전제 — 다크 대응은 별도 과제로 두고 우선 고정)
+FORCE_LIGHT_JS = """
+() => {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get('__theme') !== 'light') {
+    url.searchParams.set('__theme', 'light');
+    window.location.replace(url.toString());
+  }
 }
 """
 
@@ -159,9 +189,9 @@ def logo_html():
     if LOGO_PATH.exists():
         import base64
         data = base64.b64encode(LOGO_PATH.read_bytes()).decode()
-        return ('<img src="data:image/svg+xml;base64,' + data +
-                '" alt="SK AX 로고" style="height:30px;vertical-align:middle;">')
-    return '<span class="wordmark">AX <b>첫걸음</b></span>'
+        return ('<img class="logo" src="data:image/svg+xml;base64,' + data +
+                '" alt="SK AX 로고">')
+    return ""  # 로고 파일이 없으면(브랜치 전환 등) 옆의 워드마크만 표시
 
 def build_app():
     examples = {case["id"]: case for case in load_examples()}
@@ -244,4 +274,4 @@ def build_app():
     return demo
 
 if __name__ == "__main__":
-    build_app().queue(default_concurrency_limit=1, max_size=16).launch(**server_settings(), share=False, css=CSS, theme=gr.themes.Soft(primary_hue="red", neutral_hue="stone", font=["Arial", "sans-serif"]))
+    build_app().queue(default_concurrency_limit=1, max_size=16).launch(**server_settings(), share=False, css=CSS, js=FORCE_LIGHT_JS, theme=gr.themes.Soft(primary_hue="red", neutral_hue="stone", font=["Arial", "sans-serif"]))
