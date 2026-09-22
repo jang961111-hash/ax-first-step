@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+*.zip
+.DS_Store
+.pytest_cache/
+.vercel/
+data/raw/
+reports/private/
+*.log

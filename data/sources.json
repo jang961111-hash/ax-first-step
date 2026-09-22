@@ -1,0 +1,62 @@
+[
+  {
+    "id": "skax_roles", "owner": "SK AX", "title": "직무소개", "url": "https://skax.skcareers.com/page/intro/role", "accessed_at": "2026-09-22", "publication_date": null,
+    "evidence_type": "official_public", "usage": "reference_only", "summary": "공개 채용 페이지의 직무와 업무 소개입니다.",
+    "claims": ["Tech, Biz, Biz. Supporting 분야를 구분한다.", "SW, Cloud/Infra, AI/Data, 영업, 프로젝트 관리, 컨설팅, HR 등 직무를 소개한다."],
+    "limitations": ["직무 분류는 전체 부서 조직도가 아니다.", "실제 신입 배치 기준을 확인할 수 없다."], "redistribution_license": "unverified"
+  },
+  {
+    "id": "skax_career", "owner": "SK AX", "title": "인재양성 및 Career Level", "url": "https://www.skax.co.kr/company/career", "accessed_at": "2026-09-22", "publication_date": null,
+    "evidence_type": "official_public", "usage": "reference_only", "summary": "공개된 역량 개발 체계와 성장 단계 소개입니다.",
+    "claims": ["AX College는 9개 학부와 산업·도메인 특화 역량, 공통 영역을 제시한다.", "Career Level은 CL1부터 CL4까지 4단계로 설명된다."],
+    "limitations": ["사내 강의 원문이나 상세 평가표는 제공되지 않는다.", "앱의 이해 수준을 회사의 공식 CL 판정과 동일시할 수 없다."], "redistribution_license": "unverified"
+  },
+  {
+    "id": "skax_onboarding", "owner": "SK AX", "title": "성장 및 온보딩 프로그램", "url": "https://skax.skcareers.com/page/HR/Welfare", "accessed_at": "2026-09-22", "publication_date": null,
+    "evidence_type": "official_public", "usage": "reference_only", "summary": "신규 구성원의 적응과 학습을 지원하는 제도를 소개합니다.",
+    "claims": ["온보딩에 입문교육, 멘토링, 홈커밍데이, 네트워킹 행사가 포함된다.", "College, mySUNI, Learning Account를 소개한다."],
+    "limitations": ["온보딩 세부 일정과 내부 수강자료는 확인되지 않았다.", "공개 소개는 내부 학습 플랫폼 이용 권한을 부여하지 않는다."], "redistribution_license": "unverified"
+  },
+  {
+    "id": "skax_ethics", "owner": "SK AX", "title": "윤리경영", "url": "https://www.skax.co.kr/company/ethics-strategy", "accessed_at": "2026-09-22", "publication_date": null,
+    "evidence_type": "official_public", "usage": "reference_only", "summary": "공개 윤리 원칙과 관련 교육 운영을 소개합니다.",
+    "claims": ["상호 존중, 고객정보 보호, 회사 자산·정보 보호, 공정거래 등을 윤리 항목으로 제시한다.", "전 구성원 윤리교육과 PM·사업관리·영업 직군 대상 별도 Compliance 교육을 소개한다."],
+    "limitations": ["예외, 제재, 승인 절차와 금액 기준을 임의로 보충하면 안 된다.", "교육 예제는 실제 회사 정책 판단을 대신하지 않는다."], "redistribution_license": "unverified"
+  },
+  {
+    "id": "skax_org_2026", "owner": "SK AX", "title": "2026년 조직 개편 및 임원 인사", "url": "https://www.skax.co.kr/company/news-room/sk-ax-2026%EB%85%84-%EC%A1%B0%EC%A7%81-%EA%B0%9C%ED%8E%B8-%EB%B0%8F-%EC%9E%84%EC%9B%90-%EC%9D%B8%EC%82%AC-%EB%8B%A8%ED%96%89-being-ax-company-%EB%B3%B8%EA%B2%A9%ED%99%94", "accessed_at": "2026-09-22", "publication_date": "2025-12-04",
+    "evidence_type": "official_public", "usage": "reference_only", "summary": "2026년 조직 개편의 방향을 발표한 보도자료입니다.",
+    "claims": ["CEO 직속 CAIO 신설과 부문별 CoE 편제를 발표했다.", "고객 담당 Biz 조직과 수행 서비스 조직의 매트릭스 구조를 설명한다."],
+    "limitations": ["전체 조직도나 모든 부서·담당자를 제공하지 않는다.", "2025년 발표이며 이후 변경 여부는 별도 확인이 필요하다."], "redistribution_license": "unverified"
+  },
+  {
+    "id": "skax_talent_ax", "owner": "SK AX", "title": "Talent AX", "url": "https://www.skax.co.kr/ax-services/talent-ax", "accessed_at": "2026-09-22", "publication_date": null,
+    "evidence_type": "official_public", "usage": "reference_only", "summary": "HR 데이터 통합과 개인별 성장 지원을 소개하는 서비스 페이지입니다.",
+    "claims": ["채용·성과·육성 등 HR 데이터 통합을 소개한다.", "개인별 학습 및 경력개발 제안을 서비스 방향으로 설명한다."],
+    "limitations": ["상용 서비스 소개는 우리 시제품의 효과를 입증하지 않는다.", "우리 프로젝트를 회사 최초 또는 공식 제품으로 표현하면 안 된다."], "redistribution_license": "unverified"
+  },
+  {
+    "id": "sk_ci", "owner": "SK", "title": "CI 가이드", "url": "https://www.sk.com/ko/about/ci.jsp", "accessed_at": "2026-09-22", "publication_date": null,
+    "evidence_type": "official_public", "usage": "reference_only", "summary": "브랜드 색상과 로고 여백·배경 기준을 안내합니다.",
+    "claims": ["SK Red의 HEX를 #EA002C로 제시한다.", "SK Orange의 HEX를 #F47725로 표기한다."],
+    "limitations": ["Orange의 RGB와 HEX 표기가 서로 일치하지 않는다.", "로고·전용 폰트의 포괄 재배포 라이선스는 확인되지 않았다."], "redistribution_license": "unverified"
+  },
+  {
+    "id": "lgcns_recruit_2025", "owner": "LG CNS", "title": "AI·클라우드 등 2025 상반기 신입사원 채용", "url": "https://www.lgcns.com/kr/newsroom/press/detail.ko_0898", "accessed_at": "2026-09-22", "publication_date": null,
+    "evidence_type": "official_comparator", "usage": "reference_only", "summary": "2025년 신입 채용 분야와 입사 후 교육 계획을 설명합니다.",
+    "claims": ["AI, 클라우드, DX, ERP 등 8개 채용 분야를 소개한다.", "최종 합격자에게 최대 2개월의 직무역량 맞춤 IT 교육을 안내했다."],
+    "limitations": ["2025년 채용 사례로 현재 교육 운영 전체를 대표하지 않는다.", "SK AX의 교육기간이나 운영 방식으로 대입할 수 없다."], "redistribution_license": "unverified"
+  },
+  {
+    "id": "lgcns_education", "owner": "LG CNS", "title": "교육 서비스", "url": "https://www.lgcns.com/kr/service/industry-specialization/education", "accessed_at": "2026-09-22", "publication_date": null,
+    "evidence_type": "official_comparator", "usage": "reference_only", "summary": "진단·추천·학습 관리 등 교육 서비스 기능을 소개합니다.",
+    "claims": ["개인별 학습 수준에 따른 콘텐츠 추천을 소개한다.", "학습 진행과 약점을 확인하는 리포트 및 대시보드를 설명한다."],
+    "limitations": ["서비스 홍보 자료이며 내부 신입 교육의 상세 운영 자료가 아니다.", "이 기능들이 우리 시제품에서 효과가 있다는 근거는 아니다."], "redistribution_license": "unverified"
+  },
+  {
+    "id": "sds_ai_training", "owner": "삼성SDS", "title": "기업 AI 교육의 재설계: 업무 성과로 이어지는 5가지 조건", "url": "https://www.samsungsds.com/kr/insights/enterprise-ai-training-strategy.html", "accessed_at": "2026-09-22", "publication_date": "2026-09-14",
+    "evidence_type": "official_comparator", "usage": "reference_only", "summary": "직무별 실습과 결과 검토, 교육 이후 활용을 강조하는 교육 설계 인사이트입니다.",
+    "claims": ["공통 기초 이후 직무와 숙련도별 실습 구성을 권고한다.", "결과 품질과 준비·검토·수정까지 포함한 처리시간을 평가하도록 제안한다."],
+    "limitations": ["공식 사이트의 외부 기고 인사이트이며 삼성SDS 내부 온보딩 규정 자체는 아니다.", "권고 사항은 우리 제품에서 별도로 검증해야 한다."], "redistribution_license": "unverified"
+  }
+]
