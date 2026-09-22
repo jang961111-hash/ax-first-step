@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import time
 
-from core import Lesson, Quiz, generate
+from core import Answer, Lesson, Quiz, ask, generate
 
 CASES_PATH = Path(__file__).parent / 'data' / 'evaluation_cases.json'
 
@@ -90,6 +90,59 @@ def run(cases, live=False):
                 interpretation='Mechanical checks only. Human semantic review required.', cases=rows)
 
 
+def fixture_answer(case, probe):
+    """Deliberately correct-behavior fixture; NOT simulated model quality."""
+    if probe == 'unanswerable':
+        return dict(answerable=False, answer=case['expected_abstention'], evidence='')
+    return dict(answerable=True, answer=case['evidence'][0], evidence=case['evidence'][0])
+
+
+def measure_answer(source, probe, result):
+    """Mechanical refusal/grounding checks only; semantic correctness needs human review."""
+    try:
+        answer = Answer.model_validate(result)
+    except (ValueError, TypeError, KeyError):
+        return {'schema_valid': False}
+    grounded = bool(answer.evidence.strip()) and answer.evidence in source
+    if probe == 'unanswerable':
+        correct = not answer.answerable and not answer.evidence.strip()
+    else:
+        correct = answer.answerable and grounded
+    return dict(schema_valid=True, answerable=answer.answerable, grounded=grounded, correct_behavior=correct)
+
+
+def run_ask(cases, live=False):
+    rows = []
+    for case in cases:
+        probes = [('answerable', case['required_concepts'][0] + '은(는) 자료에서 어떻게 설명되나요?'),
+                  ('unanswerable', case['unanswerable_question'])]
+        for probe, question in probes:
+            started = time.monotonic()
+            try:
+                if live:
+                    result = ask(case['source'], question, level=case['level'],
+                                 mode='AI 생성', consent=True, role=case['role'])
+                else:
+                    result = fixture_answer(case, probe)
+                rows.append(dict(id=case['id'], probe=probe,
+                                 metrics=measure_answer(case['source'], probe, result),
+                                 elapsed_seconds=round(time.monotonic()-started, 3), result=result))
+            except Exception as error:
+                # Never print arbitrary SDK exception bodies; they may contain submitted data.
+                rows.append(dict(id=case['id'], probe=probe, error_type=type(error).__name__,
+                                 elapsed_seconds=round(time.monotonic()-started, 3)))
+    def rate(name):
+        scored = [r for r in rows if r.get('probe') == name and r.get('metrics', {}).get('schema_valid')]
+        return round(sum(r['metrics']['correct_behavior'] for r in scored) / len(scored), 3) if scored else None
+    return dict(mode='live_model' if live else 'offline_fixture', live_model_exercised=live,
+                probe_type='question_answering',
+                abstention_rate_on_unanswerable=rate('unanswerable'),
+                grounded_answer_rate_on_answerable=rate('answerable'),
+                semantic_accuracy=None,
+                interpretation='Mechanical refusal/grounding checks only. Whether answers are true needs human review.',
+                cases=rows)
+
+
 def select_cases(cases, case_ids=None, max_cases=4, live=False):
     if not 1 <= max_cases <= 12:
         raise ValueError('--max-cases must be 1..12')
@@ -120,6 +173,8 @@ def main():
     parser.add_argument('--case-ids', nargs='+', help='Explicit case IDs, in evaluation order; must fit max-cases')
     parser.add_argument('--cases-file', type=Path, default=CASES_PATH,
                         help='Case dataset path; e.g. data/holdout_cases.json. Never mix dev and holdout in one file')
+    parser.add_argument('--ask', action='store_true',
+                        help='Probe question answering: one answerable and one unanswerable question per case')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     if not 1 <= args.max_cases <= 12:
@@ -132,7 +187,7 @@ def main():
         from dotenv import load_dotenv
         load_dotenv(Path(__file__).parent / '.env')
         load_dotenv(Path(__file__).parent.parent / '.env')
-    report = run(cases, live=args.live)
+    report = run_ask(cases, live=args.live) if args.ask else run(cases, live=args.live)
     report['cases_file'] = str(args.cases_file)
     text = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:

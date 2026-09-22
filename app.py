@@ -5,7 +5,7 @@ from pathlib import Path
 import gradio as gr
 from dotenv import load_dotenv
 
-from core import SAMPLE, generate, grade
+from core import DEMO_ANSWERABLE_QUESTION, DEMO_UNANSWERABLE_QUESTION, SAMPLE, ask, generate, grade
 from profiles import LEVEL_CHOICES, ROLE_GUIDES, load_examples
 
 ROOT = Path(__file__).resolve().parent
@@ -75,6 +75,22 @@ def check(result, *answers):
         blocks.append(f"<section class='concept'><span class='{badge_class}'>{badge}</span><h3>{i}. {safe(q['question'])}</h3><p>정답: {safe(q['options'][q['answer']])}</p><p>{safe(q['explanation'])}</p><details><summary>정답의 원문 근거</summary><blockquote>{safe(q['evidence'])}</blockquote></details></section>")
     return "".join(blocks)
 
+def render_answer(result):
+    if result["answerable"]:
+        badge = "<span class='answer-badge'>자료 근거 답변</span>"
+        body = f"<p>{safe(result['answer'])}</p><details><summary>원문 근거</summary><blockquote>{safe(result['evidence'])}</blockquote></details>"
+    else:
+        badge = "<span class='answer-badge review'>답변 유보</span>"
+        body = f"<p>{safe(result['answer'])}</p><p class='source-note'>자료에 근거가 없는 질문에는 답을 지어내지 않고 유보합니다. 유보는 시스템 오류가 아닙니다.</p>"
+    return f"<section class='concept'>{badge}<h3>{safe(result['question'])}</h3>{body}</section>"
+
+def ask_run(source, question, level, mode, consent, role="공통"):
+    try:
+        return render_answer(ask(source, question, level, mode, consent, role=role))
+    except Exception as exc:
+        message = str(exc) if isinstance(exc, ValueError) else "AI 요청에 실패했습니다. 키·네트워크·모델 접근 권한을 확인한 뒤 다시 시도해 주세요."
+        return f"<p>{safe(message)}</p>"
+
 def build_app():
     examples = {case["id"]: case for case in load_examples()}
     with gr.Blocks(title="AX 첫걸음 | 신입사원 교육 복습") as demo:
@@ -103,6 +119,13 @@ def build_app():
                 radios = [gr.Radio(choices=[], label=f"문제 {i+1}", visible=False) for i in range(3)]
                 grade_button = gr.Button("정답과 해설 확인")
                 feedback = gr.HTML()
+                gr.Markdown("### 자료에 질문하기\n답은 입력 자료 안에서만 찾습니다. 근거가 없으면 지어내지 않고 유보합니다. 샘플 데모는 예시 질문 2개만 답하며, 자유 질문은 AI 생성 모드(외부 전송 동의 필요, 질문당 모델 1회 호출)에서 사용하세요.")
+                question = gr.Textbox(label="질문", max_length=300, placeholder="예: 환각은 무엇인가요?")
+                with gr.Row():
+                    example_answerable = gr.Button("예시: 답할 수 있는 질문", size="sm")
+                    example_unanswerable = gr.Button("예시: 답할 수 없는 질문", size="sm")
+                ask_button = gr.Button("자료에서 답 찾기")
+                answer_html = gr.HTML()
         gr.Markdown("독립 학습 시제품 · SK AX의 공식 서비스가 아닙니다. 직군은 학습용 가상 분류이며 실제 조직·부서·내규를 나타내지 않습니다. 원문 인용의 존재를 검사하지만 설명과 정답의 의미적 정확성까지 보장하지는 않습니다.")
         outputs = [state, lesson, status, *radios, feedback]
         controls = [source, level, mode, consent, role, example, sample, submit, grade_button]
@@ -110,10 +133,14 @@ def build_app():
         generation = generation.then(run, [source, level, mode, consent, role], outputs, concurrency_limit=1, api_name=False)
         generation.then(lambda: [gr.update(interactive=True) for _ in controls], outputs=controls, queue=False, api_name=False)
         grade_button.click(check, [state, *radios], feedback, api_name=False)
+        ask_button.click(ask_run, [source, question, level, mode, consent, role], answer_html, concurrency_limit=1, api_name=False)
+        example_answerable.click(lambda: DEMO_ANSWERABLE_QUESTION, outputs=question, queue=False, api_name=False)
+        example_unanswerable.click(lambda: DEMO_UNANSWERABLE_QUESTION, outputs=question, queue=False, api_name=False)
+        generation.then(lambda: "", outputs=answer_html, queue=False, api_name=False)
         def reset():
-            return None, "", "자료가 변경됐습니다. 복습 자료를 다시 생성해 주세요.", *[gr.update(value=None, choices=[], visible=False) for _ in range(3)], ""
+            return None, "", "자료가 변경됐습니다. 복습 자료를 다시 생성해 주세요.", *[gr.update(value=None, choices=[], visible=False) for _ in range(3)], "", ""
         for component in [source, level, mode, role]:
-            component.change(reset, outputs=outputs, queue=False, api_name=False)
+            component.change(reset, outputs=outputs + [answer_html], queue=False, api_name=False)
         role.change(lambda value: ROLE_GUIDES[value], inputs=role, outputs=role_note, queue=False, api_name=False)
         def select_example(key):
             if key == "default":

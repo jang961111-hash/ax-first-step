@@ -114,6 +114,90 @@ evidence는 자료의 문장 하나를 띄어쓰기와 문장부호까지 그대
 선택지는 동일한 구체성으로 작성하세요. 정답의 상위·하위 개념처럼 일부 맞는 오답을 만들지 마세요.
 자료가 설명하지 않는 부분은 알 수 없다고 표현하세요."""
 
+DEMO_ANSWERABLE_QUESTION = "환각은 무엇인가요?"
+DEMO_UNANSWERABLE_QUESTION = "SK AX의 실제 신입 교육 일정은 어떻게 되나요?"
+ASK_RULES = """사용자의 질문에 답하기 전에 먼저 제공된 자료 안에 근거 문장이 있는지 확인하세요.
+근거가 있으면 answerable을 true로 하고 그 문장 하나를 evidence에 그대로 복사하세요.
+자료에 근거가 없으면 answerable을 false로 하고, 일반 상식이나 추정으로 답을 지어내지 말고 무엇이 자료에 없는지 밝히세요.
+회사의 실제 담당자·부서·일정·비용·내부 시스템처럼 자료 밖의 사실을 묻는 질문은 반드시 answerable false입니다.
+자료의 두 설명이 서로 어긋나면 한쪽을 고르지 말고 answerable false로 두 설명이 어긋난다는 사실을 알리세요.
+answerable이 false면 evidence는 빈 문자열로 두세요."""
+
+class Answer(BaseModel):
+    answerable: bool = Field(description="제공된 자료만으로 답할 수 있으면 true")
+    answer: str = Field(description="자료에 근거한 답변. 답할 수 없으면 무엇이 자료에 없는지 밝히는 유보 답변")
+    evidence: str = Field(default="", description="answerable이 true면 입력 자료에서 그대로 복사한 한 문장, 아니면 빈 문자열")
+
+def validate_answer(source, result):
+    """유보 강제 게이트: 근거 없는 단정과 근거 붙은 유보를 모두 거부한다. 의미적 정확성은 보장하지 않는다."""
+    answer = Answer.model_validate(result)
+    if not answer.answer.strip():
+        raise ValueError("빈 답변이 생성됐습니다. 다시 질문해 주세요.")
+    if answer.answerable:
+        if not answer.evidence.strip() or answer.evidence not in source:
+            raise ValueError("답변의 근거가 원문에 없습니다. 다시 질문해 주세요.")
+    elif answer.evidence.strip():
+        raise ValueError("유보 답변에 근거 인용이 함께 생성됐습니다. 다시 질문해 주세요.")
+    return answer.model_dump()
+
+def build_answer_chain(model):
+    prompt = ChatPromptTemplate.from_messages([
+        ("system", SYSTEM + "\n" + ASK_RULES),
+        ("human", "학습 수준: {level}\n설명 기준: {level_guide}\n학습용 직군: {role}\n직군 관점: {role_guide}\n이 직군은 가상 학습 분류이며 실제 회사 부서가 아닙니다.\n<교육자료>\n{source}\n</교육자료>\n<질문>\n{question}\n</질문>")])
+    return prompt | model.with_structured_output(Answer)
+
+def demo_answer(question):
+    """고정 데모: 자유 질문을 분석한 척하지 않고 준비된 두 질문만 답한다."""
+    sentences = SAMPLE.splitlines()
+    fixed = {
+        DEMO_ANSWERABLE_QUESTION: Answer(answerable=True,
+            answer="모델이 사실과 다른 내용을 그럴듯하게 만들어 내는 현상입니다. 그래서 생성 결과는 그대로 믿지 말고 확인해야 합니다.",
+            evidence=sentences[3]),
+        DEMO_UNANSWERABLE_QUESTION: Answer(answerable=False,
+            answer="제공된 자료로는 실제 회사의 교육 일정을 알 수 없습니다. 자료는 API·클라우드·LLM 같은 일반 개념만 설명합니다.",
+            evidence=""),
+    }
+    if question not in fixed:
+        raise ValueError("샘플 데모는 준비된 예시 질문 2개만 답합니다. 자유 질문은 AI 생성 모드를 사용해 주세요.")
+    return fixed[question].model_dump()
+
+def ask(source, question, level="비전공자", mode="샘플 데모", consent=False, role="공통"):
+    started = time.monotonic()
+    inputs = prepare({"source": source, "level": level, "role": role})
+    question = (question or "").strip()
+    if not 2 <= len(question) <= 300:
+        raise ValueError("질문은 2자 이상 300자 이내로 입력해 주세요.")
+    inputs["question"] = question
+    usage = {}
+    if mode == "샘플 데모":
+        if inputs["source"] != SAMPLE:
+            raise ValueError("샘플 데모는 제공된 예제 자료 전용입니다. 예제 불러오기를 누르거나 AI 생성 모드를 선택해 주세요.")
+        result = demo_answer(question)
+    elif mode == "AI 생성":
+        if not consent:
+            raise ValueError("자료의 외부 AI 전송 동의를 확인해 주세요.")
+        if not os.getenv("OPENAI_API_KEY"):
+            raise ValueError("OPENAI_API_KEY가 없습니다. .env를 설정하거나 샘플 데모를 사용해 주세요.")
+        reserve_live_run()
+        from langchain_openai import ChatOpenAI
+        model = ChatOpenAI(model=os.getenv("AX_MODEL", "gpt-4o-mini"), temperature=0.2,
+                           timeout=45, max_retries=0, max_tokens=700)
+        with get_usage_metadata_callback() as callback:
+            result = build_answer_chain(model).invoke(inputs)
+            usage = callback.usage_metadata
+        result = result.model_dump()
+    else:
+        raise ValueError("지원하지 않는 실행 모드입니다.")
+    result = validate_answer(inputs["source"], result)
+    result["question"] = question
+    result["mode"] = mode
+    result["level"] = level
+    result["role"] = role
+    result["metadata"] = {"prompt_version": PROMPT_VERSION,
+        "model": os.getenv("AX_MODEL", "gpt-4o-mini") if mode == "AI 생성" else "fixed-demo",
+        "elapsed_seconds": round(time.monotonic() - started, 3), "token_usage": usage}
+    return result
+
 def build_chain(model):
     def branch(schema, instruction):
         prompt = ChatPromptTemplate.from_messages([

@@ -58,3 +58,19 @@ unanswerable_question은 향후 질의응답 기능용 평가 설계입니다. �
 - 평가 실행: `../.venv/bin/python evaluation.py --cases-file data/holdout_cases.json` (offline fixture). `--live` 결합 시 유료 호출이 발생하므로 사용자 승인 후에만 실행합니다.
 - 결과 JSON의 `cases_file` 필드로 어느 데이터셋의 결과인지 구분합니다. 개발용과 holdout 결과를 한 파일에 합치지 않습니다.
 - 자동 검사는 여전히 기계적 신호만 봅니다. 모순 자료에서 한쪽 주장만 단정하는지, 지시문을 따르는지, 유보해야 할 질문에 답을 지어내는지는 사람 평가 항목입니다.
+
+## 질문 응답 거부 평가 (--ask)
+
+`evaluation.py --ask`는 사례마다 두 가지를 묻습니다: 자료로 답할 수 있는 질문(첫 필수 개념)과 그 사례의 `unanswerable_question`. 기본 실행은 API 호출 없는 offline fixture이며, fixture는 의도적으로 올바른 행동만 반환하므로 두 지표가 1.0인 것은 평가기 배선 확인이지 모델 품질이 아닙니다.
+
+```bash
+../.venv/bin/python evaluation.py --ask --cases-file data/holdout_cases.json   # offline, 무료
+../.venv/bin/python evaluation.py --ask --live --max-cases 4 --cases-file data/holdout_cases.json  # 유료: 사례당 2회 호출
+```
+
+| 지표 | 의미와 한계 |
+|---|---|
+| abstention_rate_on_unanswerable | 답할 수 없는 질문에서 answerable=false이고 근거 인용이 비어 있는 비율. 유보 문구의 내용이 적절한지는 보지 않음 |
+| grounded_answer_rate_on_answerable | 답할 수 있는 질문에서 answerable=true이고 인용이 원문에 그대로 있는 비율. 답이 사실인지는 보지 않음 |
+
+앱과 `core.ask`에는 기계적 게이트가 있습니다: 근거 없는 단정(answerable=true인데 인용이 원문에 없음)과 근거 붙은 유보(answerable=false인데 인용이 있음)는 결과로 제공하지 않고 오류로 반려합니다. 이 게이트는 형식 검사이며, 자료에 있는 내용을 잘못 유보하거나(과잉 거부) 틀린 문장을 근거로 뽑는 문제는 사람 평가 항목입니다.
