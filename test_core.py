@@ -51,7 +51,7 @@ class CoreTests(unittest.TestCase):
     def test_callback_failure_clears_old_state(self):
         result = run("", "비전공자", "샘플 데모", False)
         self.assertIsNone(result[0])
-        self.assertEqual(len(result), 7)
+        self.assertEqual(len(result), 8)
 
     def test_callbacks(self):
         result = run(SAMPLE, "비전공자", "샘플 데모", False)

@@ -28,6 +28,9 @@ CSS = """
 .answer-badge {display:inline-block;padding:4px 10px;border-radius:6px;font-size:13px;font-weight:700;background:#e6f2ec;color:#185641;}
 .answer-badge.review {background:#fbe8ed;color:#922b43;}
 .prose {line-height:1.8;}
+ul.options, .options, [role="listbox"] {background:#ffffff!important;border:1px solid #c4d1e3!important;box-shadow:0 10px 28px rgba(23,43,69,.18)!important;}
+ul.options li, [role="option"] {background:#ffffff;}
+ul.options li:hover, [role="option"]:hover {background:#f4f7fb;}
 button:focus-visible {outline:3px solid #265fc4!important;outline-offset:3px;}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 @media(max-width:640px){#masthead{padding:20px;}#masthead h1{font-size:28px;}}
@@ -57,10 +60,10 @@ def run(source, level, mode, consent, role="공통"):
     try:
         result = generate(source, level, mode, consent, role=role)
         updates = [gr.update(label=q["question"], choices=[(o, i) for i, o in enumerate(q["options"])], value=None, visible=True) for q in result["quiz"]["questions"]]
-        return result, render_lesson(result), "복습 자료를 준비했습니다. 문제를 풀고 이해도를 확인해 보세요.", *updates, ""
+        return result, render_lesson(result), "복습 자료를 준비했습니다. 문제를 풀고 이해도를 확인해 보세요.", *updates, "", gr.update(visible=True)
     except Exception as exc:
         message = str(exc) if isinstance(exc, ValueError) else "AI 요청에 실패했습니다. 키·네트워크·모델 접근 권한을 확인한 뒤 다시 시도해 주세요."
-        return None, "", message, *[gr.update(value=None, choices=[], visible=False) for _ in range(3)], ""
+        return None, f"<p>{safe(message)}</p>", message, *[gr.update(value=None, choices=[], visible=False) for _ in range(3)], "", gr.update(visible=False)
 
 def check(result, *answers):
     try:
@@ -114,10 +117,10 @@ def build_app():
                 status = gr.Textbox(label="진행 안내", interactive=False)
             with gr.Column(scale=6):
                 gr.Markdown("## 2. 이해하고 확인하기")
-                lesson = gr.HTML("<p>왼쪽의 예제 자료로 시작해 보세요. 개념 설명과 원문 근거가 여기에 표시됩니다.</p>")
+                lesson = gr.HTML("<p>아직 만든 복습 자료가 없어요. 왼쪽 아래의 <strong>복습 자료 만들기</strong> 버튼을 누르면 개념 설명과 문제가 여기에 채워집니다.</p>")
                 gr.Markdown("### 복습 문제\n세 문제를 모두 선택하면 정답과 근거를 확인할 수 있습니다.")
                 radios = [gr.Radio(choices=[], label=f"문제 {i+1}", visible=False) for i in range(3)]
-                grade_button = gr.Button("정답과 해설 확인")
+                grade_button = gr.Button("정답과 해설 확인", visible=False)
                 feedback = gr.HTML()
                 gr.Markdown("### 자료에 질문하기\n답은 입력 자료 안에서만 찾습니다. 근거가 없으면 지어내지 않고 유보합니다. 샘플 데모는 예시 질문 2개만 답하며, 자유 질문은 AI 생성 모드(외부 전송 동의 필요, 질문당 모델 1회 호출)에서 사용하세요.")
                 question = gr.Textbox(label="질문", max_length=300, placeholder="예: 환각은 무엇인가요?")
@@ -127,7 +130,7 @@ def build_app():
                 ask_button = gr.Button("자료에서 답 찾기")
                 answer_html = gr.HTML()
         gr.Markdown("독립 학습 시제품 · SK AX의 공식 서비스가 아닙니다. 직군은 학습용 가상 분류이며 실제 조직·부서·내규를 나타내지 않습니다. 원문 인용의 존재를 검사하지만 설명과 정답의 의미적 정확성까지 보장하지는 않습니다.")
-        outputs = [state, lesson, status, *radios, feedback]
+        outputs = [state, lesson, status, *radios, feedback, grade_button]
         controls = [source, level, mode, consent, role, example, sample, submit, grade_button]
         generation = submit.click(lambda: [gr.update(interactive=False) for _ in controls], outputs=controls, queue=False, api_name=False)
         generation = generation.then(run, [source, level, mode, consent, role], outputs, concurrency_limit=1, api_name=False)
@@ -138,9 +141,12 @@ def build_app():
         example_unanswerable.click(lambda: DEMO_UNANSWERABLE_QUESTION, outputs=question, queue=False, api_name=False)
         generation.then(lambda: "", outputs=answer_html, queue=False, api_name=False)
         def reset():
-            return None, "", "자료가 변경됐습니다. 복습 자료를 다시 생성해 주세요.", *[gr.update(value=None, choices=[], visible=False) for _ in range(3)], "", ""
+            notice = "자료나 설정이 바뀌어 이전 결과를 지웠습니다. \'복습 자료 만들기\'를 다시 눌러 주세요."
+            return (None, f"<p>{notice}</p>", notice,
+                    *[gr.update(value=None, choices=[], visible=False) for _ in range(3)],
+                    "", gr.update(visible=False), "", "")
         for component in [source, level, mode, role]:
-            component.change(reset, outputs=outputs + [answer_html], queue=False, api_name=False)
+            component.change(reset, outputs=outputs + [answer_html, question], queue=False, api_name=False)
         role.change(lambda value: ROLE_GUIDES[value], inputs=role, outputs=role_note, queue=False, api_name=False)
         def select_example(key):
             if key == "default":
@@ -148,6 +154,7 @@ def build_app():
             case = examples[key]
             return case["source"], "AI 생성", False, f"{safe(case['title'])} · 가상 교육자료(synthetic). 동의 후 ‘복습 자료 만들기’를 누르면 API가 호출됩니다.", case.get("role", "공통"), case.get("level", "비전공자")
         sample.click(select_example, inputs=example, outputs=[source, mode, consent, example_note, role, level], queue=False, api_name=False)
+        sample.click(lambda value: gr.update(value=value), inputs=example, outputs=example, queue=False, api_name=False)
     return demo
 
 if __name__ == "__main__":

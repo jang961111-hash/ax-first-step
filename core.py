@@ -29,7 +29,7 @@ def reserve_live_run():
     """한 프로세스의 간단한 비용 제한. 분산 운영용 영구 quota가 아닙니다."""
     global _live_runs
     if os.getenv("AX_LIVE_ENABLED", "1") != "1":
-        raise ValueError("이 서버는 데모 전용입니다. AI 생성이 비활성화되어 있습니다.")
+        raise ValueError("이 서버는 데모 전용입니다. AI 생성이 꺼져 있어요. 실행 모드를 '샘플 데모'로 바꾸면 무료 예제를 계속 사용할 수 있습니다.")
     try:
         limit = int(os.getenv("AX_MAX_LIVE_RUNS", "20"))
     except ValueError:
