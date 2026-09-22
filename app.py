@@ -128,13 +128,25 @@ def ask_run(source, question, level, mode, consent, role="공통"):
         message = str(exc) if isinstance(exc, ValueError) else "AI 요청에 실패했습니다. 키·네트워크·모델 접근 권한을 확인한 뒤 다시 시도해 주세요."
         return f"<p>{safe(message)}</p>"
 
+LOGO_PATH = ROOT / "assets" / "skax-logo.svg"
+
+def logo_html():
+    """공식 SK AX 로고는 사용권 미확정이라 저장소에 커밋하지 않는다(assets/는 gitignore).
+    로컬 파일이 있으면 화면에만 base64로 임베드하고, 없으면 텍스트 워드마크로 대체한다."""
+    if LOGO_PATH.exists():
+        import base64
+        data = base64.b64encode(LOGO_PATH.read_bytes()).decode()
+        return ('<img src="data:image/svg+xml;base64,' + data +
+                '" alt="SK AX 로고" style="height:30px;vertical-align:middle;">')
+    return '<span class="wordmark">AX <b>첫걸음</b></span>'
+
 def build_app():
     examples = {case["id"]: case for case in load_examples()}
     with gr.Blocks(title="AX 첫걸음 | 신입사원 교육 복습") as demo:
-        gr.HTML('<div id="topbar"><span class="wordmark">AX <b>첫걸음</b></span><span class="tag">가상 학습 시제품 · 비공식</span></div>'
+        gr.HTML('<div id="topbar">' + logo_html() + '<span class="wordmark">AX <b>첫걸음</b></span><span class="tag">SKALA 교육생 제작 · 교육용 가상 데모</span></div>'
                 '<header id="hero"><div class="hero-copy"><span class="pill">SK AX 신입사원 온보딩 리허설</span>'
                 '<h1>오늘 배운 게,<br>진짜 내 일이 되도록.<small>소프트랜딩 교육 복습 대시보드</small></h1>'
-                '<p>입문교육에서 받은 자료를 붙여 넣으면 — 쉬운 설명, 직무 연결, 근거 있는 복습 문제까지. 적극적으로 배우고, 질문하고, 확인하세요. 본 화면은 개인 학습용이며 SK AX의 공식 서비스·내부 교육자료가 아닙니다.</p></div>'
+                '<p>입문교육에서 받은 자료를 붙여 넣으면 — 쉬운 설명, 직무 연결, 근거 있는 복습 문제까지. 적극적으로 배우고, 질문하고, 확인하세요. 본 화면은 SKALA 교육생이 학습 목적으로 만든 교육용 가상 데모 버전이며, SK AX의 공식 서비스·내부 교육자료가 아닙니다.</p></div>'
                 '<div class="hero-stats"><div class="stat"><em>4 직군</em><span>개발·클라우드운영·데이터AI·PM컨설팅 학습 관점</span></div>'
                 '<div class="stat"><em>3 단계</em><span>입문 → 기초 → 실무 연결, 내 수준에 맞춰</span></div>'
                 '<div class="stat"><em>근거 ON</em><span>원문에 없는 설명·정답은 화면에 오지 못해요</span></div></div>'
@@ -173,7 +185,7 @@ def build_app():
                     example_unanswerable = gr.Button("예시: 답할 수 없는 질문", size="sm")
                 ask_button = gr.Button("자료에서 답 찾기")
                 answer_html = gr.HTML()
-        gr.Markdown("독립 학습 시제품 · SK AX의 공식 서비스가 아니며, 공식 로고·전용 서체는 사용권 미확인으로 사용하지 않았습니다(색상은 공개 CI 참고값). 직군은 학습용 가상 분류이며 실제 조직·부서·내규를 나타내지 않습니다. 원문 인용의 존재를 검사하지만 설명과 정답의 의미적 정확성까지 보장하지는 않습니다.")
+        gr.Markdown("본 페이지는 SKALA 교육생이 제작한 **교육용 가상 데모 버전**으로, SK AX의 공식 서비스가 아닙니다. 로고·상표는 SK㈜ AX의 자산이며 교육 목적 표시로만 사용했습니다. 직군은 학습용 가상 분류이며 실제 조직·부서·내규를 나타내지 않습니다. 원문 인용의 존재를 검사하지만 설명과 정답의 의미적 정확성까지 보장하지는 않습니다.")
         outputs = [state, lesson, status, *radios, feedback, grade_button]
         controls = [source, level, mode, consent, role, example, sample, submit, grade_button]
         generation = submit.click(lambda: [gr.update(interactive=False) for _ in controls], outputs=controls, queue=False, api_name=False)
