@@ -5,7 +5,7 @@ from pathlib import Path
 import gradio as gr
 from dotenv import load_dotenv
 
-from core import DEMO_ANSWERABLE_QUESTION, DEMO_UNANSWERABLE_QUESTION, SAMPLE, ask, build_report, generate, grade_once
+from core import DEMO_ANSWERABLE_QUESTION, DEMO_UNANSWERABLE_QUESTION, SAMPLE, ask, build_report, generate, grade, grade_once
 from profiles import LEVEL_CHOICES, LEVEL_LABELS, ROLE_GUIDES, load_examples
 
 ROOT = Path(__file__).resolve().parent
@@ -217,12 +217,18 @@ def run(source, level, mode, consent, role="공통"):
 def check(result, *answers):
     hidden = gr.update(visible=False)
     keep = [gr.update() for _ in range(3)]
+    notice = ""
+    try:
+        grade(result, answers)  # 미선택 등 입력 오류는 기존처럼 안내만 한다
+    except ValueError as exc:
+        return (f"<p>{safe(exc)}</p>", hidden, hidden, hidden, *keep)
     try:
         score = grade_once(result, answers)
     except ValueError as exc:
-        return (f"<p>{safe(exc)}</p>", hidden, hidden, hidden, *keep)
+        # 이미 채점된 문제를 다른 답으로 다시 채점하려 하면, 안내와 함께 처음 채점 결과·해설을 그대로 보여준다
+        notice, score = f"<p class='source-note'>{safe(exc)}</p>", grade(result, result["graded_answers"])
     percentage = round(100 * score['correct'] / score['total']) if score['total'] else 0
-    blocks = [f"<h2>{score['correct']} / {score['total']} 정답</h2><div class='score-track' role='progressbar' aria-label='복습 정답률' aria-valuemin='0' aria-valuemax='100' aria-valuenow='{percentage}'><div class='score-fill' style='width:{percentage}%'></div></div>"]
+    blocks = [notice + f"<h2>{score['correct']} / {score['total']} 정답</h2><div class='score-track' role='progressbar' aria-label='복습 정답률' aria-valuemin='0' aria-valuemax='100' aria-valuenow='{percentage}'><div class='score-fill' style='width:{percentage}%'></div></div>"]
     for i, (q, correct) in enumerate(zip(result["quiz"]["questions"], score["checks"]), 1):
         badge = "정답" if correct else "복습 필요"
         badge_class = "answer-badge" if correct else "answer-badge review"

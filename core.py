@@ -316,10 +316,11 @@ def generate(source, level="비전공자", mode="샘플 데모", consent=False, 
 
 def build_report(result, summary, answers):
     """복습 확인 리포트 — 신입에겐 마무리(자기설명), 담당자에겐 증빙. 저장하지 않고 텍스트로만 제공한다."""
-    score = grade_once(result, answers)
+    grade(result, answers)  # 입력 검증만 먼저 — 거부된 요청의 답이 채점 답으로 고정되지 않게 한다
     summary = (summary or "").strip()
     if not 5 <= len(summary) <= 200:
         raise ValueError("내 말로 한 줄 요약을 5자 이상 적어 주세요. 설명할 수 있어야 오늘 배운 게 진짜 내 것이 됩니다.")
+    score = grade_once(result, answers)
     meta = result.get("metadata", {}) or {}
     if result.get("mode") == "AI 생성":
         usage = meta.get("token_usage") or {}
