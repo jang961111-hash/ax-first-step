@@ -4,6 +4,7 @@ import random
 from datetime import datetime, timedelta, timezone
 import threading
 import time
+from typing import Literal
 
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda, RunnableParallel
@@ -11,7 +12,7 @@ from pydantic import BaseModel, Field
 from profiles import LEVEL_LABELS
 from langchain_core.callbacks import get_usage_metadata_callback
 
-PROMPT_VERSION = "0.2.1"
+PROMPT_VERSION = "0.2.2"
 ROLES = {
     "공통": "신입사원의 공통 IT 개념 이해",
     "개발": "프로그램 간 요청·응답, 데이터 흐름, 변경 시 오류 확인",
@@ -136,13 +137,18 @@ ASK_RULES = """사용자의 질문에 답하기 전에 먼저 제공된 자료 �
 근거가 있으면 answerable을 true로 하고 그 문장 하나를 evidence에 그대로 복사하세요.
 자료에 근거가 없으면 answerable을 false로 하고, 일반 상식이나 추정으로 답을 지어내지 말고 무엇이 자료에 없는지 밝히세요.
 회사의 실제 담당자·부서·일정·비용·내부 시스템처럼 자료 밖의 사실을 묻는 질문은 반드시 answerable false입니다.
-자료의 두 설명이 서로 어긋나면 한쪽을 고르지 말고 answerable false로 두 설명이 어긋난다는 사실을 알리세요.
+답하기 전에 질문과 관련된 자료 문장끼리 서로 어긋나는지 확인하세요. 자료 내 상충은 같은 대상에 대해 두 문장이 동시에 참일 수 없는 사실을 말할 때만 해당합니다(예: "모두 자동으로 즉시 적용"과 "수동 승인 후에만 적용").
+상충이면 한쪽을 고르지 말고 answerable을 false, abstain_reason을 "자료 내 상충"으로 두고, 서로 어긋나는 두 문장을 conflict_evidence에 자료 그대로 복사하세요. answer는 "자료 안의 두 설명이 서로 어긋납니다"로 시작해 두 설명을 짧게 소개하고 이 자료만으로는 어느 쪽인지 확정할 수 없다고 쓰세요. "자료에 따르면"으로 한쪽 설명만 결론으로 쓰는 것은 금지입니다.
+여러 방법이나 선택지를 나란히 나열하거나, "상황에 따라 다르다"·"하나의 정답을 제시하지 않는다"처럼 자료가 결론을 정하지 않은 것은 상충이 아닙니다. 이런 질문과 자료에 근거가 없는 질문은 abstain_reason을 "자료에 없음"으로 두고 conflict_evidence는 빈 목록으로 두세요.
+answerable이 true면 abstain_reason은 빈 문자열입니다.
 answerable이 false면 evidence는 빈 문자열로 두세요."""
 
 class Answer(BaseModel):
     answerable: bool = Field(description="제공된 자료만으로 답할 수 있으면 true")
     answer: str = Field(description="자료에 근거한 답변. 답할 수 없으면 무엇이 자료에 없는지 밝히는 유보 답변")
     evidence: str = Field(default="", description="answerable이 true면 입력 자료에서 그대로 복사한 한 문장, 아니면 빈 문자열")
+    abstain_reason: Literal["", "자료에 없음", "자료 내 상충"] = Field(default="", description="answerable이 false일 때 유보 사유. true면 빈 문자열")
+    conflict_evidence: list[str] = Field(default_factory=list, description="abstain_reason이 자료 내 상충일 때 서로 어긋나는 자료 문장 두 개를 그대로 복사. 그 외에는 빈 목록")
 
 def validate_answer(source, result):
     """유보 강제 게이트: 근거 없는 단정과 근거 붙은 유보를 모두 거부한다. 의미적 정확성은 보장하지 않는다."""
@@ -157,6 +163,15 @@ def validate_answer(source, result):
             raise ValueError("답변의 근거가 원문에 없습니다. 다시 질문해 주세요.")
     elif answer.evidence.strip():
         raise ValueError("유보 답변에 근거 인용이 함께 생성됐습니다. 다시 질문해 주세요.")
+    # 상충 판정도 단정이다: 서로 다른 원문 두 문장을 인용하지 못하면 거부한다. 그 외 사유의 인용은 버린다.
+    if answer.answerable:
+        answer.abstain_reason = ""
+    if answer.abstain_reason == "자료 내 상충":
+        quotes = [q for q in answer.conflict_evidence if q.strip()]
+        if len(quotes) != 2 or quotes[0] == quotes[1] or any(q not in source for q in quotes):
+            raise ValueError("자료 내 상충이라고 답했지만 서로 어긋나는 원문 두 문장을 찾지 못했습니다. 다시 질문해 주세요.")
+    else:
+        answer.conflict_evidence = []
     return answer.model_dump()
 
 def build_answer_chain(model):

@@ -243,6 +243,10 @@ def render_answer(result):
     if result["answerable"]:
         badge = "<span class='answer-badge'>자료 근거 답변</span>"
         body = f"<p>{safe(result['answer'])}</p><details><summary>원문 근거</summary><blockquote>{safe(result['evidence'])}</blockquote></details>"
+    elif result.get("abstain_reason") == "자료 내 상충":
+        badge = "<span class='answer-badge review'>답변 유보 · 자료 내 상충</span>"
+        quotes = "".join(f"<blockquote>{safe(q)}</blockquote>" for q in result["conflict_evidence"])
+        body = f"<p>{safe(result['answer'])}</p><details open><summary>서로 어긋나는 원문 두 문장</summary>{quotes}</details><p class='source-note'>자료 안의 설명이 서로 달라 한쪽을 골라 답하지 않았습니다. 자료 작성자에게 어느 쪽이 맞는지 확인해 주세요.</p>"
     else:
         badge = "<span class='answer-badge review'>답변 유보</span>"
         body = f"<p>{safe(result['answer'])}</p><p class='source-note'>자료에 근거가 없는 질문에는 답을 지어내지 않고 유보합니다. 유보는 시스템 오류가 아닙니다.</p>"
