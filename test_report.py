@@ -29,6 +29,8 @@ class ReportTests(unittest.TestCase):
         self.assertTrue(summary_upd["visible"] and button_upd["visible"])
         self.assertFalse(report_upd["visible"])
         # 채점 성공 시 라디오 잠금 — 해설 열람 후 답 변경으로 만점 리포트를 만드는 조작 차단
+        # 개수 단언이 없으면 radio_upds가 비었을 때 all([])이 True라서 잠금이 없어도 통과한다
+        self.assertEqual(len(radio_upds), 3)
         self.assertTrue(all(u.get("interactive") is False for u in radio_upds))
         html, summary_upd, button_upd, report_upd, *radio_upds = check(self.result, 0)
         self.assertIn("모두 선택", html)
