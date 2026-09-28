@@ -5,7 +5,7 @@ from pathlib import Path
 import gradio as gr
 from dotenv import load_dotenv
 
-from core import DEMO_ANSWERABLE_QUESTION, DEMO_UNANSWERABLE_QUESTION, SAMPLE, ask, build_report, generate, grade
+from core import DEMO_ANSWERABLE_QUESTION, DEMO_UNANSWERABLE_QUESTION, SAMPLE, ask, build_report, generate, grade_once
 from profiles import LEVEL_CHOICES, LEVEL_LABELS, ROLE_GUIDES, load_examples
 
 ROOT = Path(__file__).resolve().parent
@@ -218,7 +218,7 @@ def check(result, *answers):
     hidden = gr.update(visible=False)
     keep = [gr.update() for _ in range(3)]
     try:
-        score = grade(result, answers)
+        score = grade_once(result, answers)
     except ValueError as exc:
         return (f"<p>{safe(exc)}</p>", hidden, hidden, hidden, *keep)
     percentage = round(100 * score['correct'] / score['total']) if score['total'] else 0

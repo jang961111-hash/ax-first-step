@@ -37,6 +37,36 @@ class ReportTests(unittest.TestCase):
         self.assertFalse(summary_upd["visible"])
         self.assertTrue(all("interactive" not in u for u in radio_upds))
 
+    def test_server_rejects_answers_changed_after_grading(self):
+        # UI 잠금을 우회해 서버 함수에 정답을 직접 넘겨도 채점 때의 답으로만 리포트가 나와야 한다
+        correct = [q["answer"] for q in self.result["quiz"]["questions"]]
+        wrong = [(a + 1) % 4 for a in correct]
+        html, *_ = check(self.result, *wrong)
+        self.assertIn("0 / 3", html)
+        with self.assertRaisesRegex(ValueError, "답을 바꿀 수 없습니다"):
+            build_report(self.result, "해설을 보고 답을 바꿨습니다.", correct)
+        update = make_report(self.result, "해설을 보고 답을 바꿨습니다.", *correct)
+        self.assertNotIn("3/3", update["value"])
+        self.assertIn("답을 바꿀 수 없습니다", update["value"])
+        html, *_ = check(self.result, *correct)
+        self.assertNotIn("3 / 3", html)
+
+    def test_same_answers_still_report_after_grading(self):
+        check(self.result, 0, 2, 1)
+        update = make_report(self.result, "오늘 배운 것을 스스로 설명해 봤습니다.", 0, 2, 1)
+        self.assertIn("복습 점수: 3/3", update["value"])
+
+    def test_incomplete_answers_do_not_lock_grading(self):
+        check(self.result, 0)
+        html, *_ = check(self.result, 0, 2, 1)
+        self.assertIn("3 / 3", html)
+
+    def test_new_material_starts_with_fresh_grading(self):
+        check(self.result, 1, 1, 1)
+        fresh = generate(SAMPLE)
+        html, *_ = check(fresh, 0, 2, 1)
+        self.assertIn("3 / 3", html)
+
     def test_make_report_guides_when_summary_missing(self):
         update = make_report(self.result, "", 0, 2, 1)
         self.assertIn("한 줄 요약", update["value"])
