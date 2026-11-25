@@ -316,10 +316,11 @@ def generate(source, level="비전공자", mode="샘플 데모", consent=False, 
 
 def build_report(result, summary, answers):
     """복습 확인 리포트 — 신입에겐 마무리(자기설명), 담당자에겐 증빙. 저장하지 않고 텍스트로만 제공한다."""
-    score = grade(result, answers)
+    grade(result, answers)  # 입력 검증만 먼저 — 거부된 요청의 답이 채점 답으로 고정되지 않게 한다
     summary = (summary or "").strip()
     if not 5 <= len(summary) <= 200:
         raise ValueError("내 말로 한 줄 요약을 5자 이상 적어 주세요. 설명할 수 있어야 오늘 배운 게 진짜 내 것이 됩니다.")
+    score = grade_once(result, answers)
     meta = result.get("metadata", {}) or {}
     if result.get("mode") == "AI 생성":
         usage = meta.get("token_usage") or {}
@@ -351,3 +352,11 @@ def grade(result, answers):
         raise ValueError("세 문제의 답을 모두 선택해 주세요.")
     checks = [a == q["answer"] for a, q in zip(answers, qs)]
     return {"correct": sum(checks), "total": len(qs), "checks": checks}
+
+def grade_once(result, answers):
+    """첫 채점의 답을 결과(세션 state)에 고정한다. 화면 잠금을 우회해 해설을 본 뒤 바꾼 답은 서버에서 거부한다."""
+    score = grade(result, answers)
+    locked = result.setdefault("graded_answers", list(answers))
+    if list(answers) != locked:
+        raise ValueError("채점한 뒤에는 답을 바꿀 수 없습니다. 다시 풀려면 '복습 자료 만들기'로 새 문제를 받아 주세요.")
+    return score

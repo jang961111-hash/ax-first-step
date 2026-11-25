@@ -106,6 +106,7 @@ class AskTests(unittest.TestCase):
         case = load_cases(HOLDOUT_PATH)[0]
         with patch("evaluation.ask", side_effect=RuntimeError("secret-token")):
             report = run_ask([case], live=True)
+        self.assertEqual(len(report["cases"]), 2)  # 1사례 × 2프로브
         self.assertTrue(all(r["error_type"] == "RuntimeError" for r in report["cases"]))
         self.assertNotIn("secret-token", str(report))
 
